@@ -25,9 +25,9 @@ const themeInitScript = `
 (function() {
   try {
     var stored = localStorage.getItem("theme");
-    document.documentElement.dataset.theme = stored === "light" || stored === "dark" ? stored : "dark";
+    document.documentElement.dataset.theme = stored === "dark" ? "dark" : "light";
   } catch (e) {
-    document.documentElement.dataset.theme = "dark";
+    document.documentElement.dataset.theme = "light";
   }
 })();
 `;

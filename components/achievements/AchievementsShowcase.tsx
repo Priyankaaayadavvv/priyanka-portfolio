@@ -5,6 +5,7 @@ import { motion, useMotionTemplate, useMotionValue, useSpring, useTransform } fr
 import { ArrowUpRight, Award, Eye, MapPin, Sparkles, Trophy, Users } from "lucide-react";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/animations/Reveal";
+import { SectionTechBackdrop } from "@/components/effects/SectionTechBackdrop";
 import { HackathonCaseStudyModal } from "@/components/achievements/HackathonCaseStudyModal";
 import { useReducedMotionSafe } from "@/hooks/useReducedMotionSafe";
 import {
@@ -119,9 +120,8 @@ function Trophy3DCard({
           <div className="ach-eyebrow-row">
             <span className="ach-cat-tag">
               <Sparkles size={11} aria-hidden="true" />
-              Interactive Case Study
+              Hackathon Case Study
             </span>
-            <span className="ach-index-num">0{index + 1}</span>
           </div>
 
           <h3>{item.title}</h3>
@@ -162,13 +162,13 @@ export function AchievementsShowcase() {
   return (
     <section id="achievements" className="section achievements-section">
       <div className="ach-bg-glow" aria-hidden="true" />
+      <SectionTechBackdrop variant="spotlight-facets" />
 
       <Reveal>
         <SectionHeading
           eyebrow="Recognition & Involvement"
-          title="Milestones that shaped the journey"
-          description="Click either hackathon card to open its full interactive case study, project visuals, and genuine event gallery."
-          index="07"
+          title="Milestones that shaped my journey"
+          description="Select either hackathon card to read the project details and browse genuine event photographs."
           className="mb-12"
         />
 

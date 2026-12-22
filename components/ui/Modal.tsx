@@ -81,7 +81,7 @@ export function Modal({
             animate={reduceMotion ? undefined : "visible"}
             exit={reduceMotion ? undefined : "exit"}
             onClick={onClose}
-            className="fixed inset-0 bg-[rgba(19,17,25,0.52)] backdrop-blur-sm"
+            className="fixed inset-0 bg-[rgba(45,34,38,0.42)] backdrop-blur-sm"
           />
 
           <motion.div

@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { BookOpen, Calendar, GraduationCap, MapPin } from "lucide-react";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/animations/Reveal";
+import { SectionTechBackdrop } from "@/components/effects/SectionTechBackdrop";
 import { useReducedMotionSafe } from "@/hooks/useReducedMotionSafe";
 import { educationItems } from "@/data/portfolio";
 import { EASE_EDITORIAL } from "@/lib/motion";
@@ -26,13 +27,13 @@ export function EducationSection() {
       aria-label="Education"
     >
       <div className="edu-bg-glow" aria-hidden="true" />
+      <SectionTechBackdrop variant="academic-nodes" />
 
       <Reveal>
         <SectionHeading
           eyebrow="Education"
           title="Academic foundations"
           description="Building computer science fundamentals alongside hands-on full-stack software development."
-          index="02"
           className="mb-12"
         />
 
@@ -56,10 +57,10 @@ export function EducationSection() {
               return (
                 <motion.article
                   key={item.id}
-                  initial={reduceMotion ? false : { opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.25 }}
-                  transition={{ duration: 0.55, delay: idx * 0.1, ease: EASE_EDITORIAL }}
+                  initial={reduceMotion ? false : { opacity: 0, x: idx % 2 === 0 ? -24 : 24, y: 12 }}
+                  whileInView={{ opacity: 1, x: 0, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.58, delay: idx * 0.1, ease: EASE_EDITORIAL }}
                   onMouseEnter={() => setActiveId(item.id)}
                   onFocus={() => setActiveId(item.id)}
                   onClick={() => setActiveId(item.id)}
@@ -79,7 +80,7 @@ export function EducationSection() {
                   {/* Interactive 3D Institution Panel */}
                   <div className="perspective-stage w-full">
                     <motion.div
-                      whileHover={reduceMotion ? undefined : { y: -4, rotateX: 2, rotateY: -1.5 }}
+                      whileHover={reduceMotion ? undefined : { y: -6, scale: 1.012, rotateX: 3.5, rotateY: -2.5 }}
                       className="edu-panel-3d"
                     >
                       <div className="edu-panel-top">

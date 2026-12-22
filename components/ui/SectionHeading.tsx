@@ -5,7 +5,6 @@ export interface SectionHeadingProps {
   eyebrow: string;
   title: string;
   description?: string;
-  index?: string;
   as?: "h1" | "h2" | "h3";
   align?: "left" | "center";
   action?: ReactNode;
@@ -13,13 +12,13 @@ export interface SectionHeadingProps {
 }
 
 /**
- * Editorial section header with burgundy eyebrow rule, display title, and optional index numeral.
+ * Clean editorial section header with dusty-rose eyebrow rule and display serif title.
+ * Intentionally free of decorative section numbering.
  */
 export function SectionHeading({
   eyebrow,
   title,
   description,
-  index,
   as = "h2",
   align = "left",
   action,
@@ -37,7 +36,12 @@ export function SectionHeading({
       )}
     >
       <div className={cn("max-w-2xl", align === "center" && "mx-auto")}>
-        <span className={cn("type-label mb-3.5 inline-flex items-center gap-3", align === "center" && "justify-center")}>
+        <span
+          className={cn(
+            "type-label mb-3.5 inline-flex items-center gap-3",
+            align === "center" && "justify-center"
+          )}
+        >
           <span aria-hidden="true" className="h-px w-6 bg-[var(--accent-primary)] opacity-75" />
           {eyebrow}
         </span>
@@ -51,18 +55,8 @@ export function SectionHeading({
         )}
       </div>
 
-      {(index || action) && (
-        <div className="flex shrink-0 items-center gap-5">
-          {action}
-          {index && (
-            <span
-              aria-hidden="true"
-              className="section-heading-index font-[family-name:var(--font-display)] text-[clamp(2.4rem,4.4vw,4rem)] italic leading-none text-[var(--accent-primary)] opacity-35"
-            >
-              {index}
-            </span>
-          )}
-        </div>
+      {action && (
+        <div className="flex shrink-0 items-center gap-5">{action}</div>
       )}
     </div>
   );

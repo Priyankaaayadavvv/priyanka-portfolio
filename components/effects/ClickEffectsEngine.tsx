@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { useReducedMotionSafe } from "@/hooks/useReducedMotionSafe";
+import { useTheme } from "@/hooks/useTheme";
 
 interface BurstParticle {
   x: number;
@@ -24,16 +25,23 @@ interface Shockwave {
   color: string;
 }
 
-const COLORS = ["#22D3EE", "#A855F7", "#FF6B4A", "#F2F6FF"];
+const LIGHT_COLORS = ["#D895A5", "#B8A5D0", "#DDB4A0", "#9AB8A5"];
+const DARK_COLORS = ["#A6B69B", "#CDBB91", "#9C9B70", "#C5C9B9"];
 
 /**
- * Global interactive click effect engine:
- * Every click spawns a luminous particle burst + expanding energy shockwave ring.
- * Uses pointer-events: none so it never intercepts buttons or links.
+ * Subtle theme-aware click ripple on interactive controls.
+ * Light mode: soft pastel blush/lavender/peach/sage.
+ * Dark mode (Midnight Forest): calm sage/champagne/olive.
  */
 export function ClickEffectsEngine() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const reduceMotion = useReducedMotionSafe();
+  const { isDark } = useTheme();
+  const darkRef = useRef(isDark);
+
+  useEffect(() => {
+    darkRef.current = isDark;
+  }, [isDark]);
 
   useEffect(() => {
     if (reduceMotion) return;
@@ -54,29 +62,31 @@ export function ClickEffectsEngine() {
     resize();
 
     const spawn = (x: number, y: number, strong: boolean) => {
-      const count = strong ? 18 : 11;
+      if (!strong) return;
+      const palette = darkRef.current ? DARK_COLORS : LIGHT_COLORS;
+      const count = 8;
       for (let i = 0; i < count; i++) {
-        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
-        const speed = (strong ? 2.4 : 1.5) + Math.random() * (strong ? 3.8 : 2.2);
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+        const speed = 1.4 + Math.random() * 2.0;
         particles.push({
           x,
           y,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
           life: 0,
-          maxLife: 34 + Math.random() * 18,
-          size: (strong ? 2.5 : 1.8) + Math.random() * 2.2,
-          color: COLORS[i % COLORS.length],
+          maxLife: 26 + Math.random() * 14,
+          size: 1.6 + Math.random() * 1.6,
+          color: palette[i % palette.length],
         });
       }
       waves.push({
         x,
         y,
         radius: 6,
-        maxRadius: strong ? 72 : 48,
+        maxRadius: 46,
         life: 0,
-        maxLife: strong ? 28 : 22,
-        color: strong ? "#22D3EE" : "#A855F7",
+        maxLife: 24,
+        color: darkRef.current ? "#CDBB91" : "#C48495",
       });
     };
 
@@ -103,8 +113,8 @@ export function ClickEffectsEngine() {
         }
         const r = w.radius + (w.maxRadius - w.radius) * (1 - Math.pow(1 - p, 3));
         ctx.strokeStyle = w.color;
-        ctx.globalAlpha = (1 - p) * 0.7;
-        ctx.lineWidth = 2 * (1 - p) + 0.5;
+        ctx.globalAlpha = (1 - p) * 0.34;
+        ctx.lineWidth = 1.3 * (1 - p) + 0.4;
         ctx.beginPath();
         ctx.arc(w.x, w.y, r, 0, Math.PI * 2);
         ctx.stroke();
@@ -123,9 +133,9 @@ export function ClickEffectsEngine() {
         pt.vx *= 0.94;
         pt.vy *= 0.94;
         ctx.fillStyle = pt.color;
-        ctx.globalAlpha = 1 - p;
+        ctx.globalAlpha = (1 - p) * 0.58;
         ctx.beginPath();
-        ctx.arc(pt.x, pt.y, pt.size * (1 - p * 0.4), 0, Math.PI * 2);
+        ctx.arc(pt.x, pt.y, pt.size * (1 - p * 0.35), 0, Math.PI * 2);
         ctx.fill();
       }
 

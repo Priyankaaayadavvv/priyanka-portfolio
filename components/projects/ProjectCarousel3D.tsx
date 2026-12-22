@@ -2,16 +2,16 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import Image from "next/image";
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import {
   ArrowUpRight,
+  Check,
   ChevronLeft,
   ChevronRight,
   Eye,
   Orbit,
   Pause,
   Play,
-  Sparkles,
 } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -20,13 +20,8 @@ import { GrowthTrackEcosystem } from "@/components/projects/GrowthTrackEcosystem
 import { GroceryStockLogo } from "@/components/projects/GroceryStockLogo";
 import { useReducedMotionSafe } from "@/hooks/useReducedMotionSafe";
 import type { Project } from "@/types/portfolio";
+import { EASE_EDITORIAL } from "@/lib/motion";
 import { cn } from "@/lib/utils";
-
-const STEP_DEG = 72; // 360 / 5 projects
-
-function normalizeIndex(raw: number, total: number): number {
-  return ((raw % total) + total) % total;
-}
 
 export interface ProjectCarousel3DProps {
   projects: Project[];
@@ -34,26 +29,36 @@ export interface ProjectCarousel3DProps {
 }
 
 /**
- * Interactive 360-degree rotating circular 3D project universe.
- * Supports mouse drag with inertia, mobile horizontal swipe, keyboard arrows,
- * Previous/Next controls, click-to-focus cards, and an optional gentle auto-orbit toggle.
+ * Single 360-degree rotating project showcase.
+ * Supports drag/swipe with momentum, arrow controls, keyboard navigation,
+ * direct project tabs, click-to-focus panels, and optional gentle auto-orbit.
+ * Displays the active project's full details directly inside this component —
+ * no duplicate card grid below.
  */
 export function ProjectCarousel3D({ projects, onInspect }: ProjectCarousel3DProps) {
   const total = projects.length;
+  const stepDeg = 360 / Math.max(1, total);
   const reduceMotion = useReducedMotionSafe();
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [autoOrbit, setAutoOrbit] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [radius, setRadius] = useState(390);
+  const [isCompactScreen, setIsCompactScreen] = useState(false);
 
   const stageRef = useRef<HTMLDivElement>(null);
-  const dragStartRef = useRef<{ x: number; startAngle: number; lastX: number; lastTime: number; velocity: number } | null>(null);
+  const dragStartRef = useRef<{
+    x: number;
+    startAngle: number;
+    lastX: number;
+    lastTime: number;
+    velocity: number;
+  } | null>(null);
   const draggedDistanceRef = useRef(0);
 
   const angleTarget = useMotionValue(0);
   const smoothAngle = useSpring(angleTarget, {
-    stiffness: 110,
+    stiffness: 115,
     damping: 22,
     mass: 0.9,
   });
@@ -63,39 +68,42 @@ export function ProjectCarousel3D({ projects, onInspect }: ProjectCarousel3DProp
     (deg) => `translateZ(-${radius}px) rotateY(${deg}deg)`
   );
 
-  // Responsive cylinder radius so cards stay spacious on desktop and compact on tablet/mobile
   useEffect(() => {
-    const updateRadius = () => {
+    const updateLayout = () => {
       const w = window.innerWidth;
-      if (w < 640) setRadius(235);
-      else if (w < 1024) setRadius(320);
-      else setRadius(410);
+      setIsCompactScreen(w < 640);
+      if (w < 640) setRadius(210);
+      else if (w < 960) setRadius(300);
+      else setRadius(395);
     };
-    updateRadius();
-    window.addEventListener("resize", updateRadius);
-    return () => window.removeEventListener("resize", updateRadius);
+    updateLayout();
+    window.addEventListener("resize", updateLayout);
+    return () => window.removeEventListener("resize", updateLayout);
   }, []);
 
-  // Optional subtle idle rotation (OFF by default)
   useEffect(() => {
-    if (!autoOrbit || reduceMotion || dragging) return;
+    if (!autoOrbit || reduceMotion || dragging || total <= 1) return;
     const timer = window.setInterval(() => {
-      const nextStep = Math.round(angleTarget.get() / STEP_DEG) - 1;
-      angleTarget.set(nextStep * STEP_DEG);
+      const nextStep = Math.round(angleTarget.get() / stepDeg) - 1;
+      angleTarget.set(nextStep * stepDeg);
       setActiveIndex(normalizeIndex(-nextStep, total));
-    }, 4200);
+    }, 4500);
     return () => window.clearInterval(timer);
-  }, [autoOrbit, reduceMotion, dragging, angleTarget, total]);
+  }, [autoOrbit, reduceMotion, dragging, angleTarget, total, stepDeg]);
+
+  function normalizeIndex(raw: number, len: number): number {
+    return ((raw % len) + len) % len;
+  }
 
   function rotateBySteps(deltaSteps: number) {
-    const currentStep = Math.round(angleTarget.get() / STEP_DEG);
+    const currentStep = Math.round(angleTarget.get() / stepDeg);
     const nextStep = currentStep + deltaSteps;
-    angleTarget.set(nextStep * STEP_DEG);
+    angleTarget.set(nextStep * stepDeg);
     setActiveIndex(normalizeIndex(-nextStep, total));
   }
 
   function focusIndex(targetIdx: number) {
-    const currentStep = Math.round(angleTarget.get() / STEP_DEG);
+    const currentStep = Math.round(angleTarget.get() / stepDeg);
     const currentIdx = normalizeIndex(-currentStep, total);
     let diff = targetIdx - currentIdx;
     if (diff > total / 2) diff -= total;
@@ -139,10 +147,9 @@ export function ProjectCarousel3D({ projects, onInspect }: ProjectCarousel3DProp
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
 
-    // Momentum inertia snap to nearest 72° project slot
     const projected = angleTarget.get() + drag.velocity * 95;
-    const snappedStep = Math.round(projected / STEP_DEG);
-    angleTarget.set(snappedStep * STEP_DEG);
+    const snappedStep = Math.round(projected / stepDeg);
+    angleTarget.set(snappedStep * stepDeg);
     setActiveIndex(normalizeIndex(-snappedStep, total));
 
     dragStartRef.current = null;
@@ -160,6 +167,7 @@ export function ProjectCarousel3D({ projects, onInspect }: ProjectCarousel3DProp
   }
 
   const activeProject = projects[activeIndex] ?? projects[0];
+  if (!activeProject) return null;
 
   return (
     <div
@@ -167,13 +175,13 @@ export function ProjectCarousel3D({ projects, onInspect }: ProjectCarousel3DProp
       onKeyDown={handleKeyDown}
       role="region"
       aria-roledescription="carousel"
-      aria-label="360-degree rotating project lab"
+      aria-label="360-degree rotating project showcase"
     >
-      {/* Top hint & subtle auto-orbit control */}
+      {/* Top toolbar */}
       <div className="universe-toolbar">
         <div className="universe-hint">
           <Orbit size={14} aria-hidden="true" />
-          <span>Drag or swipe to orbit · Click any panel to focus</span>
+          <span>Drag, swipe, or choose a project below to rotate the orbit</span>
         </div>
 
         <div className="universe-toolbar-actions">
@@ -186,7 +194,7 @@ export function ProjectCarousel3D({ projects, onInspect }: ProjectCarousel3DProp
             title={reduceMotion ? "Disabled by reduced-motion setting" : "Toggle gentle auto-orbit"}
           >
             {autoOrbit ? <Pause size={13} /> : <Play size={13} />}
-            <span>{autoOrbit ? "Pause Orbit" : "Gentle Orbit"}</span>
+            <span>{autoOrbit ? "Pause Orbit" : "Auto-Rotate"}</span>
           </button>
         </div>
       </div>
@@ -194,17 +202,15 @@ export function ProjectCarousel3D({ projects, onInspect }: ProjectCarousel3DProp
       {/* True 3D Cylinder Carousel Stage */}
       <div
         ref={stageRef}
-        className={cn("universe-3d-stage", dragging && "is-dragging")}
+        className={cn("universe-3d-stage", dragging && "is-dragging", isCompactScreen && "is-compact-stage")}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerEnd}
         onPointerCancel={handlePointerEnd}
       >
-        {/* Subtle orbital ring floor reflection */}
         <div className="universe-floor-ring" aria-hidden="true" />
 
         {reduceMotion ? (
-          /* Reduced-motion clean single-focus fallback */
           <div className="universe-reduced-row">
             {projects.map((project, idx) => (
               <button
@@ -221,7 +227,6 @@ export function ProjectCarousel3D({ projects, onInspect }: ProjectCarousel3DProp
                   <PanelVisual project={project} />
                 </div>
                 <div className="universe-panel-meta">
-                  <span className="universe-panel-num">0{idx + 1}</span>
                   <h3>{project.title}</h3>
                   <p>{project.shortLabel}</p>
                 </div>
@@ -231,7 +236,7 @@ export function ProjectCarousel3D({ projects, onInspect }: ProjectCarousel3DProp
         ) : (
           <motion.div className="universe-3d-ring" style={{ transform: ringTransform }}>
             {projects.map((project, idx) => {
-              const cardAngle = idx * STEP_DEG;
+              const cardAngle = idx * stepDeg;
               const isFront = idx === activeIndex;
               return (
                 <div
@@ -239,10 +244,7 @@ export function ProjectCarousel3D({ projects, onInspect }: ProjectCarousel3DProp
                   style={{
                     transform: `rotateY(${cardAngle}deg) translateZ(${radius}px)`,
                   }}
-                  className={cn(
-                    "universe-ring-slot",
-                    isFront && "is-front"
-                  )}
+                  className={cn("universe-ring-slot", isFront && "is-front")}
                 >
                   <button
                     type="button"
@@ -253,7 +255,7 @@ export function ProjectCarousel3D({ projects, onInspect }: ProjectCarousel3DProp
                     }}
                     aria-label={
                       isFront
-                        ? `Open details for ${project.title}`
+                        ? `Open gallery and details for ${project.title}`
                         : `Rotate ${project.title} to front`
                     }
                     className={cn(
@@ -267,19 +269,20 @@ export function ProjectCarousel3D({ projects, onInspect }: ProjectCarousel3DProp
 
                     <div className="universe-panel-preview">
                       <PanelVisual project={project} eager={idx === 0} />
-                      <span className="universe-floating-num">0{idx + 1}</span>
                       {project.liveStatus === "verified" && (
                         <span className="universe-live-chip">Live</span>
                       )}
                       {project.visualType === "marg-network" && (
-                        <span className="universe-live-chip is-concept">Concept</span>
+                        <span className="universe-live-chip is-concept">Concept Diagram</span>
                       )}
                     </div>
 
                     <div className="universe-panel-meta">
                       <div className="universe-panel-head">
                         <h3>{project.title}</h3>
-                        <Sparkles size={13} className="universe-panel-spark" aria-hidden="true" />
+                        {isFront && (
+                          <span className="orbit-front-pill">Active</span>
+                        )}
                       </div>
                       <p>{project.shortLabel}</p>
                       <div className="universe-panel-tags">
@@ -298,7 +301,7 @@ export function ProjectCarousel3D({ projects, onInspect }: ProjectCarousel3DProp
         )}
       </div>
 
-      {/* Controls & Focused Project Spotlight Readout */}
+      {/* Orbit Navigation Controls */}
       <div className="universe-controls-row">
         <button
           type="button"
@@ -309,7 +312,7 @@ export function ProjectCarousel3D({ projects, onInspect }: ProjectCarousel3DProp
           <ChevronLeft size={18} />
         </button>
 
-        <div className="universe-dots" role="tablist" aria-label="Select featured project">
+        <div className="universe-dots" role="tablist" aria-label="Select project in orbit">
           {projects.map((p, idx) => (
             <button
               key={p.id}
@@ -340,48 +343,85 @@ export function ProjectCarousel3D({ projects, onInspect }: ProjectCarousel3DProp
         </button>
       </div>
 
-      {/* Focused Project Quick Inspector Bar */}
-      <motion.div
-        key={activeProject.id}
-        initial={reduceMotion ? false : { opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3 }}
-        className={cn("universe-spotlight-bar", `u-accent-${activeProject.universeAccent ?? "violet"}`)}
-      >
-        <div className="universe-spotlight-copy">
-          <div className="universe-spotlight-top">
-            <span className="universe-spotlight-idx">0{activeIndex + 1} / 0{total}</span>
-            <Badge tone={activeProject.accent} size="sm" dot>
-              {activeProject.shortLabel ?? "Project"}
-            </Badge>
-          </div>
-          <h3>{activeProject.title}</h3>
-          <p>{activeProject.description}</p>
-        </div>
-
-        <div className="universe-spotlight-actions">
-          <Button
-            variant="primary"
-            size="md"
-            magnetic
-            onClick={() => onInspect(activeProject)}
-            leftIcon={<Eye size={15} />}
-          >
-            Inspect Gallery
-          </Button>
-          {activeProject.liveUrl && activeProject.liveStatus === "verified" && (
-            <Button
-              variant="secondary"
-              size="md"
-              href={activeProject.liveUrl}
-              target="_blank"
-              rightIcon={<ArrowUpRight size={15} />}
-            >
-              Live Site
-            </Button>
+      {/* Unified Active Project Detail Panel (Single Source of Truth) */}
+      <AnimatePresence mode="wait">
+        <motion.article
+          key={activeProject.id}
+          initial={reduceMotion ? false : { opacity: 0, y: 14, rotateX: 5, scale: 0.985 }}
+          animate={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }}
+          exit={reduceMotion ? undefined : { opacity: 0, y: -10, rotateX: -4, scale: 0.985 }}
+          whileHover={reduceMotion ? undefined : { y: -4, scale: 1.006 }}
+          transition={{ duration: 0.32, ease: EASE_EDITORIAL }}
+          style={reduceMotion ? undefined : { transformPerspective: 1100, transformStyle: "preserve-3d" }}
+          aria-live="polite"
+          className={cn(
+            "orbit-detail-panel",
+            `u-accent-${activeProject.universeAccent ?? "violet"}`
           )}
-        </div>
-      </motion.div>
+        >
+          <div className="orbit-detail-main">
+            <div className="orbit-detail-badges">
+              <Badge tone={activeProject.accent} size="sm" dot>
+                {activeProject.shortLabel ?? "Project"}
+              </Badge>
+              {activeProject.liveStatus === "verified" && (
+                <span className="orbit-status-tag is-live">Live Deployment</span>
+              )}
+              {activeProject.visualType === "marg-network" && (
+                <span className="orbit-status-tag is-concept">Hackathon Solution</span>
+              )}
+            </div>
+
+            <h3>{activeProject.title}</h3>
+            <p className="orbit-detail-desc">{activeProject.description}</p>
+
+            {activeProject.highlights && activeProject.highlights.length > 0 && (
+              <ul className="orbit-detail-highlights">
+                {activeProject.highlights.map((item) => (
+                  <li key={item}>
+                    <Check size={14} aria-hidden="true" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            <div className="orbit-detail-stack">
+              <span className="orbit-stack-label">Built with</span>
+              <div className="orbit-stack-chips">
+                {(activeProject.stack ?? activeProject.tags).map((tech) => (
+                  <span key={tech} className="orbit-stack-chip">
+                    {tech}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="orbit-detail-actions">
+            <Button
+              variant="primary"
+              size="md"
+              magnetic
+              onClick={() => onInspect(activeProject)}
+              leftIcon={<Eye size={15} />}
+            >
+              View Gallery & Details
+            </Button>
+            {activeProject.liveUrl && activeProject.liveStatus === "verified" && (
+              <Button
+                variant="secondary"
+                size="md"
+                href={activeProject.liveUrl}
+                target="_blank"
+                rightIcon={<ArrowUpRight size={15} />}
+              >
+                Open Live Site
+              </Button>
+            )}
+          </div>
+        </motion.article>
+      </AnimatePresence>
     </div>
   );
 }
@@ -422,7 +462,7 @@ function PanelVisual({ project, eager = false }: { project: Project; eager?: boo
       <span className="universe-placeholder-caption">
         {project.liveStatus === "needs-confirmation"
           ? "Live URL needs confirmation"
-          : "Screenshot awaiting confirmation"}
+          : "Preview awaiting confirmation"}
       </span>
     </div>
   );

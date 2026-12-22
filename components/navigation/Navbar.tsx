@@ -14,10 +14,9 @@ const links = [
   ["Home", "home"],
   ["About", "about"],
   ["Education", "education"],
-  ["Project Lab", "projects"],
+  ["Projects", "projects"],
   ["Experience", "experience"],
   ["Skills", "skills"],
-  ["Journey", "journey"],
   ["Achievements", "achievements"],
   ["Certifications", "certifications"],
   ["Contact", "contact"],
@@ -137,7 +136,7 @@ export function Navbar() {
               exit={reduceMotion ? undefined : { opacity: 0, y: -10, scale: 0.98 }}
               transition={{ duration: 0.24, ease: EASE_SMOOTH }}
             >
-              {links.map(([label, id], index) => {
+              {links.map(([label, id]) => {
                 const isActive = active === id;
                 return (
                   <a
@@ -147,7 +146,6 @@ export function Navbar() {
                     className={cn(isActive && "active")}
                     onClick={() => setOpen(false)}
                   >
-                    <span className="mobile-nav-index">{String(index + 1).padStart(2, "0")}</span>
                     <span>{label}</span>
                   </a>
                 );

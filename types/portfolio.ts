@@ -175,8 +175,12 @@ export interface CertificationItem {
   id: string;
   title: string;
   issuer: string;
-  imagePath?: string;
+  category: string;
+  fileType: "image" | "pdf";
+  imagePath: string;
+  issuedDate?: string;
   credentialUrl?: string;
+  accent: "rose" | "sage" | "lavender" | "peach" | "champagne" | "slate";
 }
 
 export interface SkillGroup {
@@ -187,13 +191,13 @@ export interface SkillGroup {
 
 export interface TechnicalSkillCategory {
   id: string;
-  index: string;
   category: string;
-  tagline: string;
-  icon: "code" | "cpu" | "layout" | "server" | "wrench" | "sparkles";
-  accentStyle: "solid" | "soft" | "outline" | "deep" | "dual" | "editorial";
+  shortNote: string;
+  description: string;
+  icon: "code" | "layout" | "server" | "database" | "wrench" | "sparkles";
+  accent: "blush" | "lavender" | "peach" | "sage" | "champagne" | "rose";
   skills: string[];
-  networkPos: { x: number; y: number };
+  appliedIn?: string;
 }
 
 export interface PersonalProfile {

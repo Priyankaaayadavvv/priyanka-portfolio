@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/animations/Reveal";
+import { SectionTechBackdrop } from "@/components/effects/SectionTechBackdrop";
 import { useMounted } from "@/hooks/useMounted";
 import { useReducedMotionSafe } from "@/hooks/useReducedMotionSafe";
 import { experienceItems } from "@/data/portfolio";
@@ -74,13 +75,13 @@ export function ExperienceLeadershipWorld() {
       aria-label="Experience and Leadership"
     >
       <div className="exp-world-aurora" aria-hidden="true" />
+      <SectionTechBackdrop variant="timeline-traces" />
 
       <Reveal>
         <SectionHeading
           eyebrow="Experience & Leadership"
-          title="Leading teams. Organizing systems."
-          description="Select any role to explore its distinct environment, confirmed responsibilities, and genuine event photographs."
-          index="04"
+          title="Leading teams & organizing systems"
+          description="Select any role to view my responsibilities, progression, and genuine event photographs."
           className="mb-12"
         />
 
@@ -144,8 +145,6 @@ export function ExperienceLeadershipWorld() {
                     <strong>{item.role}</strong>
                     <small>{item.period}</small>
                   </div>
-
-                  <span className="exp-obj-index" aria-hidden="true">0{idx + 1}</span>
                 </motion.button>
               );
             })}

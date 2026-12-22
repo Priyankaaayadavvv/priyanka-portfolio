@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import Image from "next/image";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useMotionValue, useSpring } from "framer-motion";
 import {
   ArrowDown,
   ArrowUpRight,
@@ -22,17 +22,19 @@ import { CursorSpotlight } from "@/components/animations/CursorSpotlight";
 import { TextReveal } from "@/components/animations/TextReveal";
 import { KineticHeading } from "@/components/animations/KineticHeading";
 import { DepthImageFrame } from "@/components/animations/DepthImageFrame";
+import { ParallaxLayer } from "@/components/animations/ParallaxLayer";
 import { SpotlightSurface } from "@/components/animations/SpotlightSurface";
 import { SectionConnector } from "@/components/animations/SectionConnector";
 import { AtmosphereCanvas } from "@/components/effects/AtmosphereCanvas";
 import { ClickEffectsEngine } from "@/components/effects/ClickEffectsEngine";
+import { SectionTechBackdrop } from "@/components/effects/SectionTechBackdrop";
 import { DevWorkspace3D } from "@/components/hero/DevWorkspace3D";
+import { HeroTechUniverse } from "@/components/hero/HeroTechUniverse";
 import { HeroNameTyper } from "@/components/hero/HeroNameTyper";
 import { EducationSection } from "@/components/education/EducationSection";
 import { AchievementsShowcase } from "@/components/achievements/AchievementsShowcase";
 import { CertificationsSection } from "@/components/certifications/CertificationsSection";
 import { ExperienceLeadershipWorld } from "@/components/experience/ExperienceLeadershipWorld";
-import { CareerJourney } from "@/components/journey/CareerJourney";
 import { TechnicalSkills } from "@/components/skills/TechnicalSkills";
 import { ProjectUniverse } from "@/components/projects/ProjectUniverse";
 import { GlassContactPortal } from "@/components/contact/GlassContactPortal";
@@ -41,7 +43,7 @@ import { aboutProfile, personalProfile } from "@/data/portfolio";
 import { EASE_EDITORIAL } from "@/lib/motion";
 
 function LoadingScreen({ onDone }: { onDone: () => void }) {
-  const [progress, setProgress] = useState(20);
+  const [progress, setProgress] = useState(25);
   const reduceMotion = useReducedMotionSafe();
   const onDoneRef = useRef(onDone);
 
@@ -50,10 +52,10 @@ function LoadingScreen({ onDone }: { onDone: () => void }) {
   }, [onDone]);
 
   useEffect(() => {
-    const durationMs = reduceMotion ? 150 : 480;
+    const durationMs = reduceMotion ? 120 : 420;
     const interval = window.setInterval(() => {
       setProgress((value) => {
-        const next = Math.min(value + 28, 100);
+        const next = Math.min(value + 30, 100);
         if (next >= 100) window.clearInterval(interval);
         return next;
       });
@@ -72,8 +74,8 @@ function LoadingScreen({ onDone }: { onDone: () => void }) {
     <motion.div
       className="loading-screen"
       initial={{ opacity: 1 }}
-      exit={{ opacity: 0, scale: reduceMotion ? 1 : 1.03 }}
-      transition={{ duration: 0.32, ease: EASE_EDITORIAL }}
+      exit={{ opacity: 0, scale: reduceMotion ? 1 : 1.02 }}
+      transition={{ duration: 0.28, ease: EASE_EDITORIAL }}
     >
       <div className="loader-mark">
         <Logo compact />
@@ -82,7 +84,7 @@ function LoadingScreen({ onDone }: { onDone: () => void }) {
       <div className="loader-line">
         <motion.span animate={{ width: `${progress}%` }} transition={{ duration: 0.12 }} />
       </div>
-      <p>Initializing 3D environment · {progress}%</p>
+      <p>{personalProfile.location}</p>
     </motion.div>
   );
 }
@@ -92,26 +94,59 @@ export function PortfolioPage() {
   const reduceMotion = useReducedMotionSafe();
   const handleLoadingDone = useCallback(() => setLoading(false), []);
 
+  const rawPx = useMotionValue(0.5);
+  const rawPy = useMotionValue(0.5);
+  const heroPx = useSpring(rawPx, { stiffness: 90, damping: 24, mass: 0.7 });
+  const heroPy = useSpring(rawPy, { stiffness: 90, damping: 24, mass: 0.7 });
+
+  const handleHeroPointerMove = (event: MouseEvent<HTMLElement>) => {
+    if (reduceMotion) return;
+    if (typeof window !== "undefined" && window.matchMedia("(hover: none)").matches) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    rawPx.set(Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width)));
+    rawPy.set(Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height)));
+  };
+
+  const handleHeroPointerLeave = () => {
+    rawPx.set(0.5);
+    rawPy.set(0.5);
+  };
+
   return (
     <>
       <AnimatePresence>
         {loading && <LoadingScreen onDone={handleLoadingDone} />}
       </AnimatePresence>
 
-      {/* Global Living Starfield & Aurora Layer */}
+      {/* Subtle pastel ambient background & delicate click ripples */}
       <AtmosphereCanvas />
-      {/* Global Magical Click Particle Burst & Shockwave Engine */}
       <ClickEffectsEngine />
       <CursorSpotlight />
       <Navbar />
 
       <main className="portfolio-main">
-        {/* 01 · Cinematic Futuristic 3D Hero Stage */}
-        <section id="home" className="hero hero-cinematic">
+        {/* Hero */}
+        <section
+          id="home"
+          className="hero hero-cinematic"
+          onMouseMove={handleHeroPointerMove}
+          onMouseLeave={handleHeroPointerLeave}
+        >
           <div className="hero-aurora aurora-1" aria-hidden="true" />
           <div className="hero-aurora aurora-2" aria-hidden="true" />
           <div className="hero-aurora aurora-3" aria-hidden="true" />
-          <div className="hero-perspective-floor" aria-hidden="true" />
+          <HeroTechUniverse pointerX={heroPx} pointerY={heroPy} />
+          <div className="hero-floating-shapes" aria-hidden="true">
+            <ParallaxLayer offset={-26} className="hero-shape shape-ring" >
+              <span />
+            </ParallaxLayer>
+            <ParallaxLayer offset={32} className="hero-shape shape-diamond">
+              <span />
+            </ParallaxLayer>
+            <ParallaxLayer offset={-18} className="hero-shape shape-orb">
+              <span />
+            </ParallaxLayer>
+          </div>
 
           <div className="hero-cinematic-grid">
             <div className="hero-copy">
@@ -123,7 +158,7 @@ export function PortfolioPage() {
               >
                 <i aria-hidden="true" />
                 <span>{personalProfile.location}</span>
-                <span className="availability-sep" aria-hidden="true">/</span>
+                <span className="availability-sep" aria-hidden="true">·</span>
                 <span>Open to internships</span>
               </motion.div>
 
@@ -153,8 +188,8 @@ export function PortfolioPage() {
                 </p>
 
                 <p className="intro">
-                  Third-year Computer Science Engineering student building interactive,
-                  user-focused full-stack web experiences across React, Next.js, Node.js,
+                  Third-year Computer Science Engineering student building practical,
+                  user-focused full-stack web applications with React, Next.js, Node.js,
                   and Supabase.
                 </p>
 
@@ -166,7 +201,7 @@ export function PortfolioPage() {
                     href="#projects"
                     rightIcon={<ArrowDown size={16} />}
                   >
-                    Enter Project Lab
+                    Explore Projects
                   </Button>
                   <Button
                     variant="secondary"
@@ -191,12 +226,12 @@ export function PortfolioPage() {
               </motion.div>
             </div>
 
-            {/* Professional 3D Holographic Development Workspace */}
+            {/* Warm editorial floating developer workspace card */}
             <motion.div
               className="hero-sculpture-slot"
-              initial={reduceMotion ? false : { opacity: 0, scale: 0.94 }}
+              initial={reduceMotion ? false : { opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.85, delay: 0.14, ease: EASE_EDITORIAL }}
+              transition={{ duration: 0.75, delay: 0.14, ease: EASE_EDITORIAL }}
             >
               <DevWorkspace3D />
             </motion.div>
@@ -220,11 +255,15 @@ export function PortfolioPage() {
 
         <SectionConnector label="About" />
 
-        {/* 02 · Immersive About Exhibition (Preserves Real Portrait!) */}
+        {/* About */}
         <section id="about" className="section about-section about-exhibition">
+          <SectionTechBackdrop variant="code-syntax" />
           <Reveal className="about-exhibit-grid">
             <div className="about-portrait-pedestal">
-              <DepthImageFrame className="portrait-frame portrait-exhibit-frame" maxTilt={5}>
+              <ParallaxLayer offset={-20} className="portrait-back-card" aria-hidden="true">
+                <span />
+              </ParallaxLayer>
+              <DepthImageFrame className="portrait-frame portrait-exhibit-frame" maxTilt={8}>
                 <div className="portrait-mat">
                   <Image
                     src={personalProfile.portraitPath}
@@ -246,7 +285,6 @@ export function PortfolioPage() {
               <SectionHeading
                 eyebrow={aboutProfile.eyebrow}
                 title={aboutProfile.heading}
-                index="01"
               />
               <p className="about-summary-text">{aboutProfile.summary}</p>
 
@@ -266,7 +304,7 @@ export function PortfolioPage() {
                 <span className="about-focus-label">Technical Focus</span>
                 <div className="about-focus-list">
                   {aboutProfile.technicalFocus.map((item) => (
-                    <Badge key={item} tone="blue" size="md">
+                    <Badge key={item} tone="lavender" size="md">
                       {item}
                     </Badge>
                   ))}
@@ -274,7 +312,7 @@ export function PortfolioPage() {
               </div>
 
               <a className="text-link" href="#projects">
-                Explore The Project Lab <ArrowUpRight size={15} />
+                Explore My Projects <ArrowUpRight size={15} />
               </a>
             </div>
           </Reveal>
@@ -282,37 +320,32 @@ export function PortfolioPage() {
 
         <SectionConnector label="Education" />
 
-        {/* 02 · Interactive 3D Academic Timeline Exhibition */}
+        {/* Education */}
         <EducationSection />
 
-        <SectionConnector label="Project Lab" />
+        <SectionConnector label="Projects" />
 
-        {/* 03 · Interactive 3D Project Lab */}
+        {/* Single 360° Orbit Project Showcase */}
         <ProjectUniverse />
 
         <SectionConnector label="Experience & Leadership" />
 
-        {/* 04 · Interactive 3D Experience & Leadership Environment */}
+        {/* Experience & Leadership */}
         <ExperienceLeadershipWorld />
 
         <SectionConnector label="Technical Skills" />
 
-        {/* 05 · Interactive 3D Tech Constellation & Skills */}
+        {/* Unified Interactive Technical Skills Explorer */}
         <TechnicalSkills />
-
-        <SectionConnector label="Career Journey" />
-
-        {/* 06 · Interactive 3D Winding Journey Route */}
-        <CareerJourney />
 
         <SectionConnector label="Achievements" />
 
-        {/* 07 · Futuristic 3D Trophy Exhibition */}
+        {/* Achievements */}
         <AchievementsShowcase />
 
         <SectionConnector label="Certifications" />
 
-        {/* 08 · Five Verified Certifications */}
+        {/* Verified Certifications */}
         <CertificationsSection />
 
         <SectionConnector label="Open Source" />
@@ -323,8 +356,8 @@ export function PortfolioPage() {
             <SpotlightSurface className="github-card">
               <div>
                 <span className="eyebrow github-eyebrow">Open source</span>
-                <h2>GitHub activity</h2>
-                <p>Explore public repositories and recent project work directly from GitHub.</p>
+                <h2>GitHub repositories</h2>
+                <p>Browse my public code, experiments, and project repositories on GitHub.</p>
               </div>
               <Button
                 variant="primary"
@@ -343,8 +376,9 @@ export function PortfolioPage() {
         </section>
       </main>
 
-      {/* 09 · Immersive 3D Contact Communication Portal */}
+      {/* Contact Footer */}
       <footer id="contact" className="editorial-footer">
+        <SectionTechBackdrop variant="signal-arcs" />
         <div className="footer-grid-accent" aria-hidden="true" />
         <div className="footer-inner">
           <div className="footer-top">
@@ -358,8 +392,8 @@ export function PortfolioPage() {
             </div>
             <KineticHeading direction="left" distance={18} className="footer-statement-wrap">
               <p className="footer-statement">
-                Let’s build something<br />
-                <strong>extraordinary.</strong>
+                Let’s connect & build<br />
+                <strong>something thoughtful.</strong>
               </p>
             </KineticHeading>
           </div>

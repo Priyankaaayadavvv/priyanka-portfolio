@@ -41,8 +41,10 @@ export function DevWorkspace3D() {
   const sx = useSpring(px, SPRING_TILT);
   const sy = useSpring(py, SPRING_TILT);
 
-  const rotateX = useTransform(sy, [0, 1], [14, -12]);
-  const rotateY = useTransform(sx, [0, 1], [-18, 14]);
+  const rotateX = useTransform(sy, [0, 1], [16, -14]);
+  const rotateY = useTransform(sx, [0, 1], [-20, 16]);
+  const backPlaneX = useTransform(sx, [0, 1], [14, -14]);
+  const backPlaneY = useTransform(sy, [0, 1], [10, -10]);
 
   function handleMove(event: MouseEvent<HTMLDivElement>) {
     if (reduceMotion || !stageRef.current) return;
@@ -82,12 +84,12 @@ export function DevWorkspace3D() {
           reduceMotion
             ? undefined
             : {
-                rotateY: [-4, 4.5, -4],
-                rotateX: [2.5, -2.5, 2.5],
-                y: [0, -10, 0],
+                rotateY: [-2, 2, -2],
+                rotateX: [1.5, -1.5, 1.5],
+                y: [0, -6, 0],
               }
         }
-        transition={{ duration: 8.5, repeat: Infinity, ease: "easeInOut" }}
+        transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
         style={{ transformStyle: "preserve-3d" }}
       >
         <motion.div
@@ -98,6 +100,22 @@ export function DevWorkspace3D() {
               : { rotateX, rotateY, transformStyle: "preserve-3d" }
           }
         >
+          {/* Layered Floating Backdrop Planes for Genuine 3D Depth */}
+          {!reduceMotion && (
+            <>
+              <motion.div
+                className="dev-depth-plane plane-back-a"
+                aria-hidden="true"
+                style={{ x: backPlaneX, y: backPlaneY, transform: "translateZ(-52px) rotate(-6deg)" }}
+              />
+              <motion.div
+                className="dev-depth-plane plane-back-b"
+                aria-hidden="true"
+                style={{ x: backPlaneY, y: backPlaneX, transform: "translateZ(-28px) rotate(8deg)" }}
+              />
+            </>
+          )}
+
           {/* Floating 3D Translucent Glass Cube (upper right) */}
           <div className={cn("dev-mini-cube-wrap", !reduceMotion && "is-spinning")} aria-hidden="true">
             <div className="dev-mini-cube">
@@ -164,7 +182,7 @@ export function DevWorkspace3D() {
           >
             <div className="dev-mini-head">
               <Layers size={12} aria-hidden="true" />
-              <span>System Architecture</span>
+              <span>Full-Stack Flow</span>
             </div>
             <div className="dev-arch-flow" aria-hidden="true">
               <span className="arch-node is-ui">UI</span>

@@ -65,12 +65,12 @@ export function MargNetworkVisual({ compact = false, className }: MargNetworkVis
         >
           <defs>
             <linearGradient id="marg-route-grad" x1="0%" y1="100%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#EF4444" />
-              <stop offset="55%" stopColor="#F59E0B" />
-              <stop offset="100%" stopColor="#FB7185" />
+              <stop offset="0%" stopColor="#A65A6D" />
+              <stop offset="55%" stopColor="#C17C64" />
+              <stop offset="100%" stopColor="#D48B96" />
             </linearGradient>
             <filter id="marg-glow" x="-20%" y="-20%" width="140%" height="140%">
-              <feGaussianBlur stdDeviation="3.5" result="blur" />
+              <feGaussianBlur stdDeviation="2.5" result="blur" />
               <feMerge>
                 <feMergeNode in="blur" />
                 <feMergeNode in="SourceGraphic" />
