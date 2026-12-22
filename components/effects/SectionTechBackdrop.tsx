@@ -135,9 +135,9 @@ export function SectionTechBackdrop({
                 reduceMotion
                   ? undefined
                   : {
-                      y: [0, -item.amp, 2, 0],
-                      rotateZ: item.icon ? [-4, 4, -4] : [-2, 2, -2],
-                    }
+                    y: [0, -item.amp, 2, 0],
+                    rotateZ: item.icon ? [-4, 4, -4] : [-2, 2, -2],
+                  }
               }
               transition={{
                 duration: item.dur,
