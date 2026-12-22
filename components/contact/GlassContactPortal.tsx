@@ -47,10 +47,10 @@ export function GlassContactPortal() {
             <ArrowUpRight size={12} aria-hidden="true" />
           </a>
           <div className="env-letter-meta">
-            <span>
+            {/* <span>
               <Phone size={11} aria-hidden="true" />
               {personalProfile.phone}
-            </span>
+            </span> */}
             <span>
               <MapPin size={11} aria-hidden="true" />
               {personalProfile.location}

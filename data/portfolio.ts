@@ -238,8 +238,8 @@ export const personalProfile: PersonalProfile = {
   lastName: "YADAV",
   fullName: "PRIYANKA YADAV",
   location: "Mumbai, India",
-  phone: "+91-9137222131",
-  phoneHref: "tel:+919137222131",
+  phone: "",
+  phoneHref: "",
   identity: "Software Engineer | Computer Science Student | Developer",
   headline: "I turn curiosity into code, and ideas into impact.",
   intro:

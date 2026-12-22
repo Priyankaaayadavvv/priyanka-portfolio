@@ -10,7 +10,6 @@ import {
   GitBranch,
   Mail,
   MapPin,
-  Phone,
 } from "lucide-react";
 import { Navbar } from "@/components/navigation/Navbar";
 import { Logo } from "@/components/ui/Logo";
@@ -407,13 +406,13 @@ export function PortfolioPage() {
               </span>
             </a>
 
-            <a href={personalProfile.phoneHref} className="footer-contact-item">
+            {/* <a href={personalProfile.phoneHref} className="footer-contact-item">
               <span className="footer-contact-label">Phone</span>
               <span className="footer-contact-value">
                 <Phone size={15} aria-hidden="true" />
                 {personalProfile.phone}
               </span>
-            </a>
+            </a> */}
 
             <a
               href={personalProfile.linkedinUrl}
