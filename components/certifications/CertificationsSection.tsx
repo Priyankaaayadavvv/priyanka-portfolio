@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useState, type MouseEvent } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
-import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowUpRight,
   ChevronLeft,
@@ -12,154 +12,43 @@ import {
   ExternalLink,
   Eye,
   FileText,
+  Layers,
+  LayoutGrid,
   X,
 } from "lucide-react";
 import { useMounted } from "@/hooks/useMounted";
 import { useReducedMotionSafe } from "@/hooks/useReducedMotionSafe";
 import { certificationsList } from "@/data/portfolio";
-import type { CertificationItem } from "@/types/portfolio";
-import { EASE_EDITORIAL, SPRING_TILT } from "@/lib/motion";
+import { EASE_EDITORIAL } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 /**
- * 3D Perspective Certificate Gallery Card with REAL visible uncropped thumbnail.
- * Supports all 7 real WebP certificate scans plus a crisp PDF cover for NPTEL DBMS.
- */
-function CertGalleryCard({
-  cert,
-  index,
-  onOpen,
-}: {
-  cert: CertificationItem;
-  index: number;
-  onOpen: () => void;
-}) {
-  const reduceMotion = useReducedMotionSafe();
-  const px = useMotionValue(0.5);
-  const py = useMotionValue(0.5);
-  const sx = useSpring(px, SPRING_TILT);
-  const sy = useSpring(py, SPRING_TILT);
-  const rotateX = useTransform(sy, [0, 1], [6, -6]);
-  const rotateY = useTransform(sx, [0, 1], [-7, 7]);
-
-  function handleMove(event: MouseEvent<HTMLDivElement>) {
-    if (reduceMotion) return;
-    if (typeof window !== "undefined" && window.matchMedia("(hover: none)").matches) return;
-    const rect = event.currentTarget.getBoundingClientRect();
-    px.set(Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width)));
-    py.set(Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height)));
-  }
-
-  function handleLeave() {
-    px.set(0.5);
-    py.set(0.5);
-  }
-
-  return (
-    <motion.article
-      role="listitem"
-      initial={reduceMotion ? false : { opacity: 0.3, y: 20, rotateX: 12 }}
-      whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
-      viewport={{ once: true, amount: 0.12 }}
-      transition={{ duration: 0.45, delay: Math.min(index * 0.04, 0.24), ease: EASE_EDITORIAL }}
-      style={{ transformPerspective: 1000 }}
-      className="cert-3d-slot"
-    >
-      <motion.div
-        onMouseMove={handleMove}
-        onMouseLeave={handleLeave}
-        style={reduceMotion ? undefined : { rotateX, rotateY, transformStyle: "preserve-3d" }}
-        className="cert-stack-card"
-      >
-        <span className="cert-stack-back" aria-hidden="true" />
-
-        <div className="cert-stack-front">
-          {/* Visible uncropped real certificate thumbnail */}
-          <button
-            type="button"
-            onClick={onOpen}
-            className="cert-thumb-btn"
-            aria-label={`Preview ${cert.title} certificate from ${cert.issuer}`}
-          >
-            {cert.fileType === "pdf" ? (
-              <div className="cert-pdf-thumb">
-                <FileText size={28} aria-hidden="true" />
-                <span className="cert-pdf-thumb-label">Official PDF</span>
-                <span className="cert-pdf-thumb-sub">{cert.issuer}</span>
-              </div>
-            ) : (
-              <Image
-                src={cert.imagePath}
-                alt={`${cert.title} certificate issued by ${cert.issuer}`}
-                width={640}
-                height={440}
-                loading="lazy"
-                className="cert-thumb-img"
-              />
-            )}
-            <span className="cert-thumb-cat">{cert.category}</span>
-          </button>
-
-          <div className="cert-stack-body">
-            <div className="cert-stack-meta">
-              <strong>{cert.issuer}</strong>
-              {cert.issuedDate && <span>{cert.issuedDate}</span>}
-            </div>
-            <h3>{cert.title}</h3>
-
-            <div className="cert-stack-actions">
-              <button
-                type="button"
-                onClick={onOpen}
-                className="cert-action-view"
-              >
-                <Eye size={14} aria-hidden="true" />
-                <span>View Certificate</span>
-              </button>
-
-              {cert.credentialUrl && (
-                <a
-                  href={cert.credentialUrl}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  className="cert-action-verify"
-                  aria-label={`Verify ${cert.title} certificate from ${cert.issuer} (opens in a new tab)`}
-                >
-                  <span>Verify Certificate</span>
-                  <ArrowUpRight size={13} aria-hidden="true" />
-                </a>
-              )}
-            </div>
-          </div>
-        </div>
-      </motion.div>
-    </motion.article>
-  );
-}
-
-/**
- * 3D Perspective Credentials Gallery with visible real thumbnails for all 8 certificates.
- * Clicking any thumbnail or "View Certificate" opens the uncropped modal preview
- * (with embedded PDF preview for NPTEL DBMS, Prev/Next navigation, and Escape close).
+ * Fanned 3D Certificate Deck & Spread Gallery:
+ * - Starts as a stylish fanned 3D arc of all 8 real certificates with visible thumbnails.
+ * - Hovering any fanned card brings it forward; clicking opens the full uncropped preview modal.
+ * - Includes a crisp "Spread deck" / "Fan deck" toggle so recruiters can view all 8 at once.
+ * - On mobile (< 768px), displays cleanly as a responsive card grid (zero overlap).
  */
 export function CertificationsSection() {
   const mounted = useMounted();
   const reduceMotion = useReducedMotionSafe();
+  const [deckOpen, setDeckOpen] = useState(false);
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
   const activeCert = activeIndex !== null ? certificationsList[activeIndex] ?? null : null;
+  const total = certificationsList.length;
+  const mid = (total - 1) / 2;
 
   const goPrev = useCallback(() => {
     setActiveIndex((prev) =>
-      prev === null ? null : (prev - 1 + certificationsList.length) % certificationsList.length
+      prev === null ? null : (prev - 1 + total) % total
     );
-  }, []);
+  }, [total]);
 
   const goNext = useCallback(() => {
-    setActiveIndex((prev) =>
-      prev === null ? null : (prev + 1) % certificationsList.length
-    );
-  }, []);
+    setActiveIndex((prev) => (prev === null ? null : (prev + 1) % total));
+  }, [total]);
 
   useEffect(() => {
     if (activeIndex === null) return;
@@ -181,27 +70,126 @@ export function CertificationsSection() {
   return (
     <section
       id="certifications"
-      className="section certifications-section cert-3d-section"
+      className="section certifications-section cert-deck-section"
       aria-label="Certifications"
     >
       <div className="cert-inner">
-        <header className="section-header-clean">
-          <h2>Certifications &amp; verified learning</h2>
-          <p>
-            Select any thumbnail to inspect the full certificate in an uncropped viewer,
-            including embedded PDF preview and official verification links where available.
-          </p>
-        </header>
+        <div className="cert-header-row">
+          <header className="section-header-clean cert-header-clean">
+            <h2>Certifications &amp; verified learning</h2>
+            <p>
+              Hover or click any card in the fanned 3D deck to inspect the full certificate,
+              or spread all {total} certificates open at once.
+            </p>
+          </header>
 
-        <div className="cert-3d-grid" role="list" aria-label="List of 8 certifications">
-          {certificationsList.map((cert, idx) => (
-            <CertGalleryCard
-              key={cert.id}
-              cert={cert}
-              index={idx}
-              onOpen={() => setActiveIndex(idx)}
-            />
-          ))}
+          <button
+            type="button"
+            className={cn("cert-toggle-btn", deckOpen && "is-active")}
+            onClick={() => setDeckOpen((prev) => !prev)}
+            aria-pressed={deckOpen}
+          >
+            {deckOpen ? <Layers size={15} aria-hidden="true" /> : <LayoutGrid size={15} aria-hidden="true" />}
+            <span>{deckOpen ? "Fan deck" : "Spread deck"}</span>
+          </button>
+        </div>
+
+        {/* Desktop Fanned 3D Deck (collapses smoothly into responsive grid when spread or on mobile) */}
+        <div
+          className={cn("cert-deck-container", deckOpen && "is-spread")}
+          role="list"
+          aria-label={`Deck of ${total} certifications`}
+        >
+          {certificationsList.map((cert, idx) => {
+            const offset = idx - mid;
+            const isHovered = hoveredIdx === idx;
+            const fanRotate = offset * 6.5;
+            const fanX = offset * 74;
+            const fanY = Math.abs(offset) * 14;
+
+            return (
+              <motion.article
+                key={cert.id}
+                role="listitem"
+                onMouseEnter={() => setHoveredIdx(idx)}
+                onMouseLeave={() => setHoveredIdx(null)}
+                animate={
+                  deckOpen || reduceMotion
+                    ? { x: 0, y: 0, rotateZ: 0, scale: 1 }
+                    : {
+                        x: fanX,
+                        y: isHovered ? fanY - 38 : fanY,
+                        rotateZ: isHovered ? 0 : fanRotate,
+                        scale: isHovered ? 1.07 : 1,
+                      }
+                }
+                transition={{ duration: 0.34, ease: EASE_EDITORIAL }}
+                style={
+                  deckOpen
+                    ? undefined
+                    : { zIndex: isHovered ? 40 : 10 + idx }
+                }
+                className={cn("cert-deck-card", isHovered && "is-lifted")}
+              >
+                <button
+                  type="button"
+                  onClick={() => setActiveIndex(idx)}
+                  className="cert-thumb-btn"
+                  aria-label={`Preview ${cert.title} certificate from ${cert.issuer}`}
+                >
+                  {cert.fileType === "pdf" ? (
+                    <div className="cert-pdf-thumb">
+                      <FileText size={26} aria-hidden="true" />
+                      <span className="cert-pdf-thumb-label">Official PDF</span>
+                      <span className="cert-pdf-thumb-sub">{cert.issuer}</span>
+                    </div>
+                  ) : (
+                    <Image
+                      src={cert.imagePath}
+                      alt={`${cert.title} certificate issued by ${cert.issuer}`}
+                      width={640}
+                      height={440}
+                      loading="lazy"
+                      className="cert-thumb-img"
+                    />
+                  )}
+                  <span className="cert-thumb-cat">{cert.category}</span>
+                </button>
+
+                <div className="cert-stack-body">
+                  <div className="cert-stack-meta">
+                    <strong>{cert.issuer}</strong>
+                    {cert.issuedDate && <span>{cert.issuedDate}</span>}
+                  </div>
+                  <h3>{cert.title}</h3>
+
+                  <div className="cert-stack-actions">
+                    <button
+                      type="button"
+                      onClick={() => setActiveIndex(idx)}
+                      className="cert-action-view"
+                    >
+                      <Eye size={13} aria-hidden="true" />
+                      <span>View Certificate</span>
+                    </button>
+
+                    {cert.credentialUrl && (
+                      <a
+                        href={cert.credentialUrl}
+                        target="_blank"
+                        rel="noreferrer noopener"
+                        className="cert-action-verify"
+                        aria-label={`Verify ${cert.title} certificate from ${cert.issuer} (opens in a new tab)`}
+                      >
+                        <span>Verify Certificate</span>
+                        <ArrowUpRight size={13} aria-hidden="true" />
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </motion.article>
+            );
+          })}
         </div>
       </div>
 
@@ -232,7 +220,7 @@ export function CertificationsSection() {
                   <div className="cert-viewer-header">
                     <div className="cert-viewer-title-block">
                       <span className="cert-viewer-count">
-                        {activeIndex + 1} / {certificationsList.length} · {activeCert.category}
+                        {activeIndex + 1} / {total} · {activeCert.category}
                       </span>
                       <h3>{activeCert.title}</h3>
                       <p>

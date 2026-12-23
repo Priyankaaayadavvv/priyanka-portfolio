@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
 import { motion, useScroll, useTransform } from "framer-motion";
 import {
@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
 import { DepthImageFrame } from "@/components/animations/DepthImageFrame";
+import { CurtainIntro } from "@/components/hero/CurtainIntro";
 import { HeroAvatarStage } from "@/components/hero/HeroAvatarStage";
 import { HeroRoutingGraphLoader } from "@/components/hero/HeroRoutingGraphLoader";
 import { EducationSection } from "@/components/education/EducationSection";
@@ -35,6 +36,7 @@ import { EASE_EDITORIAL } from "@/lib/motion";
 export function PortfolioPage() {
   const heroRef = useRef<HTMLElement>(null);
   const reduceMotion = useReducedMotionSafe();
+  const [sentCount, setSentCount] = useState(0);
 
   // Signature scroll moment: connected Hero 3D scene glides, tilts, and scales smoothly into About
   const { scrollYProgress: heroScroll } = useScroll({
@@ -52,6 +54,8 @@ export function PortfolioPage() {
       <a href="#main-content" className="skip-link">
         Skip to content
       </a>
+
+      <CurtainIntro />
 
       <Navbar />
 
@@ -185,7 +189,7 @@ export function PortfolioPage() {
             </div>
 
             <motion.div
-              className="about-exhibit-copy"
+              className="about-exhibit-copy about-glass-card"
               initial={reduceMotion ? false : { opacity: 0.35, x: 22 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true, amount: 0.25 }}
@@ -275,7 +279,7 @@ export function PortfolioPage() {
                   <MapPin size={14} aria-hidden="true" />
                   <span>{personalProfile.location}</span>
                 </p>
-                <GlassContactPortal />
+                <GlassContactPortal sentCount={sentCount} />
               </div>
 
               <div className="ed-footer-right">
@@ -359,7 +363,7 @@ export function PortfolioPage() {
         </footer>
 
         {/* 10. Message Me — Last Section (Web3Forms Chat Box) */}
-        <MessageMeSection />
+        <MessageMeSection onMessageSent={() => setSentCount((c) => c + 1)} />
       </main>
 
       <div className="arch-subfooter">

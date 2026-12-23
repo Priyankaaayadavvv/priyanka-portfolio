@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, type KeyboardEvent } from "react";
+import { useMemo, useState, type KeyboardEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  ArrowUpRight,
   ChevronRight,
   Code2,
   Database,
@@ -13,7 +14,7 @@ import {
 } from "lucide-react";
 import { SkillConstellation3D } from "@/components/skills/SkillConstellation3D";
 import { useReducedMotionSafe } from "@/hooks/useReducedMotionSafe";
-import { technicalSkillCategories } from "@/data/portfolio";
+import { projects, technicalSkillCategories } from "@/data/portfolio";
 import { EASE_EDITORIAL } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -26,14 +27,31 @@ const CATEGORY_ICONS = {
   sparkles: Sparkles,
 } as const;
 
+function normalizeToken(value: string): string {
+  return value.trim().toLowerCase().replace(/[^a-z0-9]+/g, "");
+}
+
+function projectMatchesSkill(tags: string[], skill: string): boolean {
+  const s = normalizeToken(skill);
+  return tags.some((tag) => {
+    const t = normalizeToken(tag);
+    if (t === s) return true;
+    // Match singular/plural exact variants like "AI APIs" <-> "AI API Integration"
+    if (s === "aiapiintegration" && t === "aiapis") return true;
+    if (s === "dbms" && t === "database") return true;
+    return false;
+  });
+}
+
 /**
- * Interactive 3D Skill Constellation paired directly alongside
- * the readable 6-category Technical Skills explorer.
+ * Interactive 3D Skill Constellation paired with a readable 6-category explorer.
+ * Selecting any skill node or chip dynamically highlights existing projects that list it.
  */
 export function TechnicalSkills() {
   const categories = technicalSkillCategories;
   const reduceMotion = useReducedMotionSafe();
   const [activeId, setActiveId] = useState<string>(categories[0]?.id ?? "programming-languages");
+  const [selectedSkill, setSelectedSkill] = useState<string | null>("React");
 
   const activeIndex = Math.max(
     0,
@@ -41,6 +59,18 @@ export function TechnicalSkills() {
   );
   const activeCategory = categories[activeIndex] ?? categories[0];
   const ActiveIcon = CATEGORY_ICONS[activeCategory.icon];
+
+  const matchingProjects = useMemo(() => {
+    if (!selectedSkill) return [];
+    return projects.filter((p) =>
+      projectMatchesSkill([...p.tags, ...(p.stack ?? [])], selectedSkill)
+    );
+  }, [selectedSkill]);
+
+  function handleSelectSkill(skill: string, categoryId: string) {
+    setActiveId(categoryId);
+    setSelectedSkill((prev) => (prev === skill ? null : skill));
+  }
 
   function handleTabKeyDown(event: KeyboardEvent<HTMLButtonElement>, idx: number) {
     let nextIdx: number | null = null;
@@ -59,6 +89,7 @@ export function TechnicalSkills() {
       const target = categories[nextIdx];
       if (target) {
         setActiveId(target.id);
+        setSelectedSkill(target.skills[0] ?? null);
         document.getElementById(`skill-tab-${target.id}`)?.focus();
       }
     }
@@ -74,20 +105,19 @@ export function TechnicalSkills() {
         <header className="section-header-clean">
           <h2>Tools &amp; technologies I work with</h2>
           <p>
-            Select any category or click a node in the constellation to explore the
-            languages, frameworks, and tools used across my projects and coursework.
+            Select any skill in the constellation or list to see which projects use it.
           </p>
         </header>
 
         <div className="skills-3d-grid">
-          {/* Interactive 3D Skill Constellation */}
           <SkillConstellation3D
             categories={categories}
             activeCategoryId={activeCategory.id}
+            selectedSkill={selectedSkill}
             onSelectCategory={setActiveId}
+            onSelectSkill={handleSelectSkill}
           />
 
-          {/* Readable Interactive Category List + Detail Panel */}
           <div className="skills-explorer-card skills-side-panel">
             <div
               className="skills-tab-list"
@@ -107,7 +137,12 @@ export function TechnicalSkills() {
                     aria-selected={isActive}
                     aria-controls={`skill-panel-${cat.id}`}
                     tabIndex={isActive ? 0 : -1}
-                    onClick={() => setActiveId(cat.id)}
+                    onClick={() => {
+                      setActiveId(cat.id);
+                      if (!cat.skills.includes(selectedSkill ?? "")) {
+                        setSelectedSkill(cat.skills[0] ?? null);
+                      }
+                    }}
                     onKeyDown={(e) => handleTabKeyDown(e, idx)}
                     className={cn("skills-tab-btn", isActive && "is-active")}
                   >
@@ -148,12 +183,48 @@ export function TechnicalSkills() {
                   <p className="skills-detail-desc">{activeCategory.description}</p>
 
                   <div className="skills-chips-grid">
-                    {activeCategory.skills.map((skill) => (
-                      <span key={skill} className="skills-tech-chip">
-                        {skill}
-                      </span>
-                    ))}
+                    {activeCategory.skills.map((skill) => {
+                      const isPicked = selectedSkill === skill;
+                      return (
+                        <button
+                          key={skill}
+                          type="button"
+                          aria-pressed={isPicked}
+                          onClick={() => handleSelectSkill(skill, activeCategory.id)}
+                          className={cn("skills-tech-chip is-selectable", isPicked && "is-picked")}
+                        >
+                          {skill}
+                        </button>
+                      );
+                    })}
                   </div>
+
+                  {/* Live project highlighting for the selected skill */}
+                  {selectedSkill && (
+                    <div className="skills-match-box" aria-live="polite">
+                      <span className="skills-match-label">
+                        Projects listing <strong>{selectedSkill}</strong>
+                      </span>
+                      {matchingProjects.length > 0 ? (
+                        <div className="skills-match-list">
+                          {matchingProjects.map((proj) => (
+                            <a
+                              key={proj.id}
+                              href="#projects"
+                              className="skills-match-pill"
+                            >
+                              <span>{proj.title}</span>
+                              <ArrowUpRight size={12} aria-hidden="true" />
+                            </a>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="skills-match-empty">
+                          No project tag lists {selectedSkill} directly.
+                        </p>
+                      )}
+                    </div>
+                  )}
 
                   {activeCategory.appliedIn && (
                     <p className="skills-applied-note">{activeCategory.appliedIn}</p>

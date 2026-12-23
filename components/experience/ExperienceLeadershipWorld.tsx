@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
-import { AnimatePresence, motion, useScroll, useTransform } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   Briefcase,
   Calendar,
+  ChevronLeft,
+  ChevronRight,
   Compass,
   Database,
   FileSpreadsheet,
@@ -42,26 +44,26 @@ const ROLE_VISUALS = {
 } as const;
 
 /**
- * Interactive 3D Experience & Leadership Environment:
- * Displays distinct floating role selectors and genuine separate photo galleries
- * (with fullscreen lightbox) for Hospitality Head and Documentation Head.
+ * 3D Experience Folio — Turning Pages Between Roles:
+ * Selecting a role or clicking Previous/Next turns a hinged 3D page around its
+ * left spine while preserving all genuine event photographs & fullscreen lightbox.
  */
 export function ExperienceLeadershipWorld() {
-  const sectionRef = useRef<HTMLElement>(null);
   const mounted = useMounted();
   const reduceMotion = useReducedMotionSafe();
-  const [selectedId, setSelectedId] = useState<string>(experienceItems[0]?.id ?? "hospitality-head");
+  const [selectedIdx, setSelectedIdx] = useState(0);
+  const [turnDir, setTurnDir] = useState<1 | -1>(1);
   const [lightbox, setLightbox] = useState<HackathonPhoto | null>(null);
 
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start 80%", "end 60%"],
-  });
-  const railScale = useTransform(scrollYProgress, [0, 1], [0, 1]);
-
-  const active = experienceItems.find((i) => i.id === selectedId) ?? experienceItems[0];
+  const active = experienceItems[selectedIdx] ?? experienceItems[0];
   const meta = ROLE_VISUALS[active.id as keyof typeof ROLE_VISUALS] ?? ROLE_VISUALS["navigene-intern"];
   const ActiveIcon = meta.icon;
+
+  function goToPage(nextIdx: number) {
+    const safe = ((nextIdx % experienceItems.length) + experienceItems.length) % experienceItems.length;
+    setTurnDir(safe >= selectedIdx ? 1 : -1);
+    setSelectedIdx(safe);
+  }
 
   useEffect(() => {
     if (!lightbox) return;
@@ -74,75 +76,44 @@ export function ExperienceLeadershipWorld() {
 
   return (
     <section
-      ref={sectionRef}
       id="experience"
-      className="section exp-world-section exp-3d-section"
+      className="section exp-world-section exp-folio-section"
       aria-label="Experience and Leadership"
     >
       <div className="exp-inner">
         <header className="section-header-clean">
           <h2>Leading teams &amp; organizing systems</h2>
           <p>
-            Select any role to view my responsibilities, progression, and genuine event photographs.
+            Turn between role pages to view my responsibilities, progression, and genuine event photographs.
           </p>
         </header>
 
         <span id="leadership" className="sr-only" aria-hidden="true" />
 
-        <div className="exp-world-grid">
-          {/* Role Selector Cards with Scroll-Drawing 3D Timeline Rail */}
-          <div className="exp-objects-stage" role="tablist" aria-label="Experience and leadership roles">
-            <span className="exp-timeline-rail" aria-hidden="true">
-              <motion.span
-                className="exp-timeline-scroll-fill"
-                style={reduceMotion ? { scaleY: 1 } : { scaleY: railScale, transformOrigin: "top" }}
-              />
-              <motion.i
-                className="exp-timeline-pulse"
-                animate={
-                  reduceMotion
-                    ? { top: `${Math.max(0, experienceItems.findIndex((x) => x.id === selectedId)) * 33.3 + 12}%` }
-                    : {
-                        top: `${Math.max(0, experienceItems.findIndex((x) => x.id === selectedId)) * 33.3 + 12}%`,
-                        scale: [1, 1.35, 1],
-                      }
-                }
-                transition={{
-                  top: { type: "spring", stiffness: 260, damping: 24 },
-                  scale: { duration: 2.2, repeat: Infinity, ease: "easeInOut" },
-                }}
-              />
-            </span>
+        <div className="exp-folio-layout">
+          {/* Bookmark Index Tabs */}
+          <div className="exp-bookmark-list" role="tablist" aria-label="Experience and leadership roles">
             {experienceItems.map((item, idx) => {
               const info = ROLE_VISUALS[item.id as keyof typeof ROLE_VISUALS] ?? ROLE_VISUALS["navigene-intern"];
               const Icon = info.icon;
-              const isSelected = item.id === selectedId;
+              const isSelected = idx === selectedIdx;
               const isLeadership = item.kind === "leadership";
 
               return (
-                <motion.button
+                <button
                   key={item.id}
                   type="button"
                   role="tab"
                   aria-selected={isSelected}
-                  onClick={() => setSelectedId(item.id)}
-                  initial={reduceMotion ? false : { opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.25 }}
-                  transition={{ duration: 0.5, delay: idx * 0.08, ease: EASE_EDITORIAL }}
-                  whileHover={reduceMotion ? undefined : { y: -7, scale: 1.025, rotateX: 3, rotateY: -3 }}
-                  whileTap={reduceMotion ? undefined : { scale: 0.98 }}
+                  onClick={() => goToPage(idx)}
                   className={cn(
-                    "exp-object-card",
-                    `exp-accent-${info.accent}`,
-                    isLeadership ? "is-leadership" : "is-internship",
+                    "exp-bookmark-tab",
                     isSelected && "is-selected"
                   )}
                 >
                   <span className="exp-obj-emblem" aria-hidden="true">
-                    <Icon size={22} />
+                    <Icon size={19} />
                   </span>
-
                   <div className="exp-obj-copy">
                     <span className="exp-obj-kind">
                       {isLeadership ? <Sparkles size={10} aria-hidden="true" /> : <Briefcase size={10} aria-hidden="true" />}
@@ -151,36 +122,73 @@ export function ExperienceLeadershipWorld() {
                     <strong>{item.role}</strong>
                     <small>{item.period}</small>
                   </div>
-                </motion.button>
+                </button>
               );
             })}
+
+            <div className="exp-page-controls">
+              <button
+                type="button"
+                className="exp-turn-btn"
+                onClick={() => goToPage(selectedIdx - 1)}
+                aria-label="Previous role page"
+              >
+                <ChevronLeft size={16} aria-hidden="true" />
+                <span>Prev</span>
+              </button>
+              <span className="exp-page-counter">
+                Page {selectedIdx + 1} / {experienceItems.length}
+              </span>
+              <button
+                type="button"
+                className="exp-turn-btn"
+                onClick={() => goToPage(selectedIdx + 1)}
+                aria-label="Next role page"
+              >
+                <span>Next</span>
+                <ChevronRight size={16} aria-hidden="true" />
+              </button>
+            </div>
           </div>
 
-          {/* Active Role Spotlight Panel + Distinct Photo Gallery */}
-          <div className="exp-stage-display">
-            <AnimatePresence mode="wait">
+          {/* 3D Turning Folio Book Stage */}
+          <div className="exp-book-stage">
+            {/* Stacked paper page edges underneath */}
+            <span className="exp-paper-stack stack-a" aria-hidden="true" />
+            <span className="exp-paper-stack stack-b" aria-hidden="true" />
+            <span className="exp-book-spine" aria-hidden="true" />
+
+            <AnimatePresence mode="wait" custom={turnDir}>
               <motion.article
                 key={active.id}
-                initial={reduceMotion ? false : { opacity: 0, rotateY: -6, scale: 0.97, y: 10 }}
-                animate={{ opacity: 1, rotateY: 0, scale: 1, y: 0 }}
-                exit={reduceMotion ? undefined : { opacity: 0, rotateY: 6, scale: 0.97, y: -8 }}
-                transition={{ duration: 0.34, ease: EASE_EDITORIAL }}
-                className={cn("exp-spotlight-card", `exp-accent-${meta.accent}`)}
+                custom={turnDir}
+                initial={
+                  reduceMotion
+                    ? false
+                    : {
+                        opacity: 0.25,
+                        rotateY: turnDir > 0 ? -74 : 42,
+                        scale: 0.98,
+                      }
+                }
+                animate={{ opacity: 1, rotateY: 0, scale: 1 }}
+                exit={
+                  reduceMotion
+                    ? undefined
+                    : {
+                        opacity: 0.15,
+                        rotateY: turnDir > 0 ? 52 : -74,
+                        scale: 0.97,
+                      }
+                }
+                transition={{ duration: 0.44, ease: EASE_EDITORIAL }}
+                style={{
+                  transformPerspective: 1400,
+                  transformOrigin: "left center",
+                  transformStyle: "preserve-3d",
+                }}
+                className="exp-folio-page"
               >
-                <div className="exp-sculpture-mini" aria-hidden="true">
-                  <div className={cn("exp-mini-orbit", !reduceMotion && "is-spin")} />
-                  <div className={cn("exp-mini-orbit is-alt", !reduceMotion && "is-spin-rev")} />
-                  <div className="exp-mini-core">
-                    {active.id === "navigene-intern" ? (
-                      <Database size={26} />
-                    ) : active.id === "documentation-head" ? (
-                      <Compass size={26} />
-                    ) : (
-                      <ActiveIcon size={26} />
-                    )}
-                  </div>
-                </div>
-
                 <div className="exp-spot-meta">
                   <span className="exp-spot-kicker">{meta.kicker}</span>
                   <span className="exp-spot-period">
@@ -189,8 +197,21 @@ export function ExperienceLeadershipWorld() {
                   </span>
                 </div>
 
-                <h3>{active.role}</h3>
-                <p className="exp-spot-org">{active.organization}</p>
+                <div className="exp-page-title-row">
+                  <span className="exp-page-badge" aria-hidden="true">
+                    {active.id === "navigene-intern" ? (
+                      <Database size={20} />
+                    ) : active.id === "documentation-head" ? (
+                      <Compass size={20} />
+                    ) : (
+                      <ActiveIcon size={20} />
+                    )}
+                  </span>
+                  <div>
+                    <h3>{active.role}</h3>
+                    <p className="exp-spot-org">{active.organization}</p>
+                  </div>
+                </div>
 
                 {active.journeyNote && (
                   <p className="exp-journey-pill">{active.journeyNote}</p>

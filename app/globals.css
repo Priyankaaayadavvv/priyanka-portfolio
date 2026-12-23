@@ -15193,3 +15193,900 @@ button, a {
     width: 100%;
   }
 }
+
+/* === SIGNATURE CREATIVE PASS: CURTAIN, GLASS, PATH, FOLIO, SHELF, DECK, FLY === */
+
+/* 1. 3D Stage Curtain Intro */
+.curtain-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  perspective: 1400px;
+  overflow: hidden;
+  background: rgba(15, 26, 46, 0.25);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+:root[data-theme="dark"] .curtain-overlay {
+  background: rgba(12, 9, 24, 0.4);
+}
+
+.curtain-stage {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  pointer-events: none;
+  transform-style: preserve-3d;
+}
+
+.curtain-panel {
+  position: relative;
+  width: 50%;
+  height: 100%;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.08) 0px,
+      rgba(0, 0, 0, 0.22) 34px,
+      rgba(255, 255, 255, 0.06) 68px
+    ),
+    linear-gradient(180deg, #162B66 0%, #14213D 68%, #0E172C 100%);
+  box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.35);
+}
+
+:root[data-theme="dark"] .curtain-panel {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(140, 158, 255, 0.11) 0px,
+      rgba(6, 3, 14, 0.36) 34px,
+      rgba(255, 122, 89, 0.05) 68px
+    ),
+    linear-gradient(180deg, #241B47 0%, #181230 68%, #100B22 100%);
+}
+
+.curtain-left {
+  transform-origin: left center;
+}
+
+.curtain-right {
+  transform-origin: right center;
+}
+
+.curtain-edge-trim {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: linear-gradient(180deg, #E8A317, rgba(232, 163, 23, 0.35), #E8A317);
+}
+
+:root[data-theme="dark"] .curtain-edge-trim {
+  background: linear-gradient(180deg, #FF7A59, #8C9EFF, #5EEAD4);
+}
+
+.curtain-left .curtain-edge-trim { right: 0; }
+.curtain-right .curtain-edge-trim { left: 0; }
+
+.curtain-center-cta {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+  padding: 24px;
+}
+
+.curtain-monogram {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: #14213D;
+  background: #E8A317;
+  box-shadow: 0 18px 40px -10px rgba(0, 0, 0, 0.45);
+}
+
+:root[data-theme="dark"] .curtain-monogram {
+  background: #8C9EFF;
+  color: #130F24;
+  box-shadow: 0 18px 40px -10px rgba(0, 0, 0, 0.58), 0 0 28px -6px rgba(140, 158, 255, 0.55);
+}
+
+.curtain-brand {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 4vw, 2.75rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: #FFFFFF;
+}
+
+.curtain-open-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 28px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  background: #FFFFFF;
+  color: #14213D;
+  font-family: var(--font-sans);
+  font-size: 0.98rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 20px 44px -10px rgba(0, 0, 0, 0.45);
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.curtain-open-btn:hover {
+  transform: translateY(-2px) scale(1.03);
+}
+
+:root[data-theme="dark"] .curtain-open-btn {
+  background: #5EEAD4;
+  color: #130F24;
+  border-color: transparent;
+}
+
+.curtain-reveal-stage {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 20px;
+  max-width: min(440px, 92vw);
+  text-align: center;
+}
+
+.curtain-avatar-frame {
+  width: min(210px, 56vw);
+  aspect-ratio: 1 / 1;
+  border-radius: 26px;
+  padding: 7px;
+  background: var(--bg-surface);
+  border: 2px solid var(--accent-primary);
+  box-shadow: var(--shadow-lg);
+}
+
+.curtain-avatar-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 20px;
+  object-fit: cover;
+  display: block;
+}
+
+.curtain-speech-bubble {
+  padding: 14px 20px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid rgba(20, 33, 61, 0.16);
+  box-shadow: 0 18px 40px -14px rgba(20, 33, 61, 0.25);
+  color: #14213D;
+}
+
+:root[data-theme="dark"] .curtain-speech-bubble {
+  background: rgba(30, 24, 56, 0.78);
+  border-color: rgba(140, 158, 255, 0.34);
+  color: #F5F1FF;
+}
+
+.curtain-speech-bubble p {
+  margin: 0;
+  font-size: 0.96rem;
+  line-height: 1.5;
+}
+
+.curtain-skip-btn {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  background: rgba(15, 26, 46, 0.65);
+  color: #FFFFFF;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.curtain-skip-btn:hover {
+  background: rgba(15, 26, 46, 0.88);
+}
+
+/* 2. Selected Frosted Glass Surfaces (About card + Projects front showcase) */
+.about-glass-card {
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(14px) saturate(135%);
+  -webkit-backdrop-filter: blur(14px) saturate(135%);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-md);
+}
+
+:root[data-theme="dark"] .about-glass-card {
+  background: rgba(30, 24, 56, 0.74);
+  border-color: rgba(140, 158, 255, 0.22);
+}
+
+.orbit-refined-detail,
+.orbit-detail-panel {
+  background: rgba(255, 255, 255, 0.78) !important;
+  backdrop-filter: blur(14px) saturate(135%) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(135%) !important;
+}
+
+:root[data-theme="dark"] .orbit-refined-detail,
+:root[data-theme="dark"] .orbit-detail-panel {
+  background: rgba(30, 24, 56, 0.78) !important;
+  border-color: rgba(140, 158, 255, 0.24) !important;
+  border-top-color: #8C9EFF !important;
+}
+
+/* 3. Education — 3D Stepping Path with Milestones */
+.edu-path-stage {
+  position: relative;
+  padding: 20px 0 36px;
+}
+
+.edu-winding-svg {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 28px;
+  width: 100%;
+  height: 180px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.edu-path-track {
+  stroke: var(--border-subtle);
+  stroke-width: 14;
+  stroke-linecap: round;
+  opacity: 0.7;
+}
+
+.edu-path-draw {
+  stroke: var(--accent-primary);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 1 0;
+}
+
+:root[data-theme="dark"] .edu-path-draw {
+  stroke: #5EEAD4;
+}
+
+.edu-milestones-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+  align-items: start;
+}
+
+.edu-milestone-plinth {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.edu-milestone-plinth.is-grounded {
+  margin-top: 52px;
+}
+
+.edu-beacon-pin {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+}
+
+.edu-beacon-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--accent-primary);
+  opacity: 0.45;
+}
+
+.edu-beacon-core {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--accent-primary);
+  color: var(--accent-on-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.edu-plinth-surface {
+  position: relative;
+  z-index: 2;
+  padding: 24px;
+  border-radius: 14px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-bottom: 4px solid var(--accent-primary);
+  box-shadow: var(--shadow-md);
+  transition: transform 220ms var(--ease-editorial), box-shadow 220ms ease;
+}
+
+.edu-milestone-plinth:hover .edu-plinth-surface {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-lg);
+}
+
+.edu-plinth-surface h3 {
+  margin: 12px 0 8px;
+  font-family: var(--font-display);
+  font-size: 1.28rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.edu-plinth-shadow {
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  bottom: -14px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(20, 33, 61, 0.2), transparent 72%);
+  pointer-events: none;
+}
+
+:root[data-theme="dark"] .edu-plinth-shadow {
+  background: radial-gradient(ellipse at center, rgba(6, 3, 14, 0.6), transparent 72%);
+}
+
+/* 4. Experience — 3D Turning Folio Book */
+.exp-folio-layout {
+  display: grid;
+  grid-template-columns: minmax(250px, 0.42fr) minmax(0, 0.58fr);
+  gap: 32px;
+  align-items: start;
+}
+
+.exp-bookmark-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.exp-bookmark-tab {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.exp-bookmark-tab:hover {
+  transform: translateX(4px);
+  border-color: var(--accent-primary);
+}
+
+.exp-bookmark-tab.is-selected {
+  border-color: var(--accent-primary);
+  border-left: 4px solid var(--accent-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.exp-page-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.exp-turn-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.exp-turn-btn:hover {
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+}
+
+.exp-page-counter {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.exp-book-stage {
+  position: relative;
+  perspective: 1400px;
+  padding-left: 10px;
+  padding-bottom: 12px;
+}
+
+.exp-paper-stack {
+  position: absolute;
+  inset: 6px -6px 6px 16px;
+  border-radius: 4px 12px 12px 4px;
+  background: var(--bg-surface-muted);
+  border: 1px solid var(--border-subtle);
+  pointer-events: none;
+}
+
+.exp-paper-stack.stack-b {
+  inset: 11px -11px 0 21px;
+  opacity: 0.65;
+}
+
+.exp-book-spine {
+  position: absolute;
+  left: 0;
+  top: 2px;
+  bottom: 14px;
+  width: 10px;
+  border-radius: 6px 0 0 6px;
+  background: var(--accent-primary);
+  z-index: 3;
+}
+
+.exp-folio-page {
+  position: relative;
+  z-index: 2;
+  padding: clamp(1.5rem, 3vw, 2.1rem);
+  border-radius: 2px 14px 14px 2px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-lg);
+}
+
+.exp-page-title-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 12px 0 8px;
+}
+
+.exp-page-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: var(--accent-soft);
+  color: var(--accent-primary);
+  flex-shrink: 0;
+}
+
+.exp-page-title-row h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+/* 5. Skills — Interactive Project Highlight Box */
+.sc-node-btn.is-selected {
+  outline: 2px solid var(--accent-highlight);
+  outline-offset: 2px;
+}
+
+.skills-tech-chip.is-selectable {
+  cursor: pointer;
+  font-family: var(--font-sans);
+  transition: transform 160ms ease, background-color 160ms ease, color 160ms ease;
+}
+
+.skills-tech-chip.is-picked {
+  background: var(--accent-primary) !important;
+  color: var(--accent-on-primary) !important;
+  border-color: var(--accent-primary) !important;
+  transform: translateY(-2px);
+}
+
+.skills-match-box {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--bg-surface-subtle);
+  border: 1px solid var(--border-subtle);
+}
+
+.skills-match-label {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.skills-match-label strong {
+  color: var(--text-primary);
+}
+
+.skills-match-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.skills-match-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: var(--bg-surface);
+  border: 1px solid var(--accent-primary);
+  color: var(--accent-primary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.skills-match-pill:hover {
+  background: var(--accent-primary);
+  color: var(--accent-on-primary);
+}
+
+.skills-match-empty {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+/* 6. Achievements — 3D Trophy Shelf */
+.trophy-shelf-wrap {
+  position: relative;
+  padding-top: 12px;
+  margin-bottom: 2.5rem;
+}
+
+.trophy-shelf-row {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 36px;
+  padding: 0 clamp(0.5rem, 4vw, 3rem);
+  align-items: end;
+}
+
+.shelf-trophy-plaque {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: 26px 22px 22px;
+  border-radius: 14px 14px 6px 6px;
+  border: 1px solid var(--border-subtle);
+  border-top: 4px solid var(--accent-primary);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  cursor: pointer;
+  box-shadow: var(--shadow-md);
+}
+
+.shelf-trophy-plaque.is-gold {
+  border-top-color: #E8A317;
+}
+
+:root[data-theme="dark"] .shelf-trophy-plaque.is-gold {
+  border-top-color: #FF7A59;
+}
+
+.trophy-cup-mount {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 4px;
+}
+
+.trophy-cup-halo {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--accent-soft);
+}
+
+.shelf-trophy-plaque.is-gold .trophy-cup-halo {
+  background: var(--accent-highlight-soft);
+}
+
+.trophy-cup-icon {
+  position: relative;
+  color: var(--accent-primary);
+}
+
+.shelf-trophy-plaque.is-gold .trophy-cup-icon {
+  color: var(--accent-highlight-text);
+}
+
+.shelf-trophy-plaque h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.28rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.trophy-result {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+}
+
+.trophy-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.trophy-open-cue {
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--accent-primary);
+}
+
+.trophy-base-plinth {
+  position: absolute;
+  left: -8px;
+  right: -8px;
+  bottom: -6px;
+  height: 8px;
+  border-radius: 3px;
+  background: var(--bg-surface-muted);
+  border: 1px solid var(--border-subtle);
+}
+
+.trophy-cast-shadow {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: -22px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(20, 33, 61, 0.24), transparent 72%);
+  pointer-events: none;
+}
+
+.shelf-ledge-3d {
+  position: relative;
+  height: 36px;
+  margin-top: -2px;
+  perspective: 800px;
+}
+
+.shelf-ledge-top {
+  display: block;
+  width: 100%;
+  height: 22px;
+  background: var(--bg-surface-muted);
+  border-top: 1px solid var(--border-subtle);
+  transform: perspective(600px) rotateX(48deg);
+  transform-origin: bottom center;
+  border-radius: 4px 4px 0 0;
+}
+
+.shelf-ledge-front {
+  display: block;
+  width: 100%;
+  height: 14px;
+  border-radius: 0 0 6px 6px;
+  background: linear-gradient(180deg, rgba(20, 33, 61, 0.14), rgba(20, 33, 61, 0.22));
+  box-shadow: 0 18px 34px -12px rgba(20, 33, 61, 0.25);
+}
+
+:root[data-theme="dark"] .shelf-ledge-top {
+  background: #28204B;
+}
+
+:root[data-theme="dark"] .shelf-ledge-front {
+  background: linear-gradient(180deg, #1E1838, #100B22);
+  box-shadow: 0 18px 34px -10px rgba(6, 3, 14, 0.72);
+}
+
+/* 7. Certifications — Fanned 3D Card Deck */
+.cert-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 2rem;
+}
+
+.cert-header-clean {
+  margin-bottom: 0;
+}
+
+.cert-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cert-toggle-btn:hover,
+.cert-toggle-btn.is-active {
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+}
+
+.cert-deck-container {
+  position: relative;
+  min-height: 410px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 0 36px;
+  overflow: visible;
+}
+
+.cert-deck-card {
+  position: absolute;
+  width: 248px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  transform-origin: center bottom;
+}
+
+.cert-deck-card.is-lifted {
+  border-color: var(--accent-primary);
+  box-shadow: var(--shadow-lg);
+}
+
+.cert-deck-container.is-spread {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  min-height: auto;
+  padding: 8px 0 16px;
+}
+
+.cert-deck-container.is-spread .cert-deck-card {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* 8. Flying Envelope Delivered Stamp */
+.contact-portal-wrap.is-flying {
+  position: relative;
+}
+
+.env-delivered-stamp {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: #5EEAD4;
+  font-weight: 700;
+  font-size: 0.96rem;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* Responsive adaptations (zero overlap / sideways scroll on mobile) */
+@media (max-width: 1120px) {
+  .cert-deck-container:not(.is-spread) .cert-deck-card {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform: none !important;
+  }
+
+  .cert-deck-container,
+  .cert-deck-container.is-spread {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    min-height: auto;
+    padding: 8px 0;
+  }
+
+  .cert-toggle-btn {
+    display: none;
+  }
+}
+
+@media (max-width: 960px) {
+  .exp-folio-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .edu-milestones-grid,
+  .trophy-shelf-row {
+    grid-template-columns: 1fr;
+  }
+
+  .edu-milestone-plinth.is-grounded {
+    margin-top: 0;
+  }
+
+  .edu-winding-svg {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .cert-deck-container,
+  .cert-deck-container.is-spread {
+    grid-template-columns: 1fr;
+  }
+
+  .shelf-ledge-3d {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .curtain-overlay {
+    display: none !important;
+  }
+}

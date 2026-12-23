@@ -21,11 +21,15 @@ interface SkillPoint {
 export function SkillConstellation3D({
   categories,
   activeCategoryId,
+  selectedSkill,
   onSelectCategory,
+  onSelectSkill,
 }: {
   categories: TechnicalSkillCategory[];
   activeCategoryId: string;
+  selectedSkill: string | null;
   onSelectCategory: (categoryId: string) => void;
+  onSelectSkill: (skill: string, categoryId: string) => void;
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotionSafe();
@@ -185,22 +189,30 @@ export function SkillConstellation3D({
 
       {/* Interactive 3D Nodes */}
       {projected.map((node) => {
-        const opacity = node.active ? 1 : Math.max(0.28, 0.42 + (node.depth + 1) * 0.22);
-        const zIndex = Math.round((node.depth + 2) * 10) + (node.active ? 30 : 0);
+        const isSelected = selectedSkill === node.skill;
+        const opacity = isSelected ? 1 : node.active ? 1 : Math.max(0.28, 0.42 + (node.depth + 1) * 0.22);
+        const zIndex = Math.round((node.depth + 2) * 10) + (isSelected ? 50 : node.active ? 30 : 0);
 
         return (
           <button
             key={`${node.categoryId}-${node.skill}`}
             type="button"
-            aria-pressed={node.active}
-            onClick={() => onSelectCategory(node.categoryId)}
-            className={cn("sc-node-btn", node.active && "is-active")}
+            aria-pressed={isSelected || node.active}
+            onClick={() => {
+              onSelectCategory(node.categoryId);
+              onSelectSkill(node.skill, node.categoryId);
+            }}
+            className={cn(
+              "sc-node-btn",
+              node.active && "is-active",
+              isSelected && "is-selected"
+            )}
             style={{
               left: `${node.sx}%`,
               top: `${node.sy}%`,
               opacity,
               zIndex,
-              transform: `translate(-50%, -50%) scale(${node.active ? 1.06 : Math.max(0.76, node.scale * 0.9)})`,
+              transform: `translate(-50%, -50%) scale(${isSelected ? 1.18 : node.active ? 1.06 : Math.max(0.76, node.scale * 0.9)})`,
             }}
           >
             <span className="sc-node-dot" aria-hidden="true" />

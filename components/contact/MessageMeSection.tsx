@@ -25,7 +25,11 @@ const COOLDOWN_MS = 20000;
  * - Never fakes "sent": only reports success when Web3Forms responds with success: true.
  * - Includes client validation, hidden honeypot, minimum fill-time check, and cooldown.
  */
-export function MessageMeSection() {
+export function MessageMeSection({
+  onMessageSent,
+}: {
+  onMessageSent?: () => void;
+}) {
   const reduceMotion = useReducedMotionSafe();
   const mountedAtRef = useRef<number>(0);
   const lastSentAtRef = useRef<number>(0);
@@ -138,6 +142,7 @@ export function MessageMeSection() {
       setSentPreview({ name: name.trim(), message: message.trim() });
       setStatus("success");
       setFeedback("Message sent! Thanks for reaching out.");
+      onMessageSent?.();
       setName("");
       setEmail("");
       setMessage("");
