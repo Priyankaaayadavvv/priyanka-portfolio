@@ -3,15 +3,17 @@
 import { useState } from "react";
 import { ProjectCarousel3D } from "@/components/projects/ProjectCarousel3D";
 import { ProjectDetailModal } from "@/components/projects/ProjectDetailModal";
+import { ProjectXRayModal } from "@/components/projects/ProjectXRayModal";
 import { projects } from "@/data/portfolio";
 import type { Project } from "@/types/portfolio";
 
 /**
- * Restored 360° Orbit project showcase with GrowthTrack leading,
- * dynamic tag filtering, and high-contrast architectural styling.
+ * Restored & upgraded 360° Orbit project showcase with GrowthTrack leading,
+ * dynamic tag filtering, frosted glass front showcase, and interactive 3D Project X-Ray.
  */
 export function ProjectUniverse() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [xrayProject, setXrayProject] = useState<Project | null>(null);
 
   return (
     <section id="projects" className="section projects-section universe-section orbit-section-clean">
@@ -27,12 +29,18 @@ export function ProjectUniverse() {
         <ProjectCarousel3D
           projects={projects}
           onInspect={(project) => setSelectedProject(project)}
+          onXRay={(project) => setXrayProject(project)}
         />
       </div>
 
       <ProjectDetailModal
         project={selectedProject}
         onClose={() => setSelectedProject(null)}
+      />
+
+      <ProjectXRayModal
+        project={xrayProject}
+        onClose={() => setXrayProject(null)}
       />
     </section>
   );

@@ -138,10 +138,19 @@ export function CertificationsSection() {
                   aria-label={`Preview ${cert.title} certificate from ${cert.issuer}`}
                 >
                   {cert.fileType === "pdf" ? (
-                    <div className="cert-pdf-thumb">
-                      <FileText size={26} aria-hidden="true" />
-                      <span className="cert-pdf-thumb-label">Official PDF</span>
-                      <span className="cert-pdf-thumb-sub">{cert.issuer}</span>
+                    <div className="cert-pdf-real-wrap">
+                      <Image
+                        src="/certificates/nptel-database-management-system-thumb.webp"
+                        alt={`${cert.title} certificate page 1 preview issued by ${cert.issuer}`}
+                        width={1200}
+                        height={848}
+                        loading="lazy"
+                        className="cert-thumb-img"
+                      />
+                      <span className="cert-pdf-badge">
+                        <FileText size={11} aria-hidden="true" />
+                        <span>PDF</span>
+                      </span>
                     </div>
                   ) : (
                     <Image

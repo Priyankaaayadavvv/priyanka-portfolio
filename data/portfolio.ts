@@ -100,7 +100,7 @@ export const aboutProfile: AboutProfile = {
   eyebrow: "ABOUT ME",
   heading: "A little about what I do.",
   summary:
-    "I'm a third-year Computer Science Engineering student building web applications with React, Next.js, Node.js, and Supabase. I've built five web projects across hackathons and leadership roles, and I'm looking for a software development internship.",
+    "I'm a third-year Computer Science Engineering student building web applications with React, Next.js, Node.js, and Supabase. I've built five web projects and I'm looking for a software development internship.",
   technicalFocus: [
     "Frontend Development",
     "Backend Development",

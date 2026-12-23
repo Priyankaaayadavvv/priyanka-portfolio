@@ -16,6 +16,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Eye,
+  Layers,
   Orbit,
   Pause,
   Play,
@@ -32,6 +33,7 @@ import { cn } from "@/lib/utils";
 export interface ProjectCarousel3DProps {
   projects: Project[];
   onInspect: (project: Project) => void;
+  onXRay?: (project: Project) => void;
 }
 
 const ALL_FILTER = "All";
@@ -46,7 +48,7 @@ const ALL_FILTER = "All";
  * - Respects prefers-reduced-motion
  * - Smooth, uncropped mobile layout
  */
-export function ProjectCarousel3D({ projects, onInspect }: ProjectCarousel3DProps) {
+export function ProjectCarousel3D({ projects, onInspect, onXRay }: ProjectCarousel3DProps) {
   const reduceMotion = useReducedMotionSafe();
 
   // Place GrowthTrack first so it opens centered in front by default
@@ -562,9 +564,19 @@ export function ProjectCarousel3D({ projects, onInspect }: ProjectCarousel3DProp
             >
               View details &amp; gallery
             </Button>
-            {activeProject.liveUrl && activeProject.liveStatus === "verified" && (
+            {onXRay && (
               <Button
                 variant="secondary"
+                size="md"
+                onClick={() => onXRay(activeProject)}
+                leftIcon={<Layers size={15} />}
+              >
+                See how it&apos;s built
+              </Button>
+            )}
+            {activeProject.liveUrl && activeProject.liveStatus === "verified" && (
+              <Button
+                variant="ghost"
                 size="md"
                 href={activeProject.liveUrl}
                 target="_blank"

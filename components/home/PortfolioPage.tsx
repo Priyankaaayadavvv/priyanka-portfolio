@@ -13,6 +13,8 @@ import {
   Phone,
 } from "lucide-react";
 import { Navbar } from "@/components/navigation/Navbar";
+import { JourneyLine3D } from "@/components/navigation/JourneyLine3D";
+import { StageSectionFrame } from "@/components/animations/StageSectionFrame";
 import { Logo } from "@/components/ui/Logo";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
@@ -58,6 +60,7 @@ export function PortfolioPage() {
       <CurtainIntro />
 
       <Navbar />
+      <JourneyLine3D />
 
       <main id="main-content" className="portfolio-main">
         {/* 1. Home — Name, role, projects & resume immediately legible; Avatar + Three.js graph move in 3D on scroll */}
@@ -230,23 +233,35 @@ export function PortfolioPage() {
           </div>
         </section>
 
-        {/* 3. Education — Scroll-Drawing 3D Timeline */}
-        <EducationSection />
+        {/* 3. Education — Scroll-Drawing 3D Path */}
+        <StageSectionFrame>
+          <EducationSection />
+        </StageSectionFrame>
 
-        {/* 4. Projects — Deeper Cinematic 360° Orbit (GrowthTrack in front + All + 4 filters) */}
-        <ProjectUniverse />
+        {/* 4. Projects — Deeper Cinematic 360° Orbit + X-Ray */}
+        <StageSectionFrame>
+          <ProjectUniverse />
+        </StageSectionFrame>
 
-        {/* 5. Experience & Leadership — Scroll-Linked Role Timeline + Real Galleries */}
-        <ExperienceLeadershipWorld />
+        {/* 5. Experience & Leadership — 3D Turning Folio Book */}
+        <StageSectionFrame>
+          <ExperienceLeadershipWorld />
+        </StageSectionFrame>
 
-        {/* 6. Skills — Interactive 3D Constellation + Readable List Alongside */}
-        <TechnicalSkills />
+        {/* 6. Skills — Interactive 3D Constellation + Project Highlighting */}
+        <StageSectionFrame>
+          <TechnicalSkills />
+        </StageSectionFrame>
 
-        {/* 7. Achievements — 3D Flip Cards + Case Studies */}
-        <AchievementsShowcase />
+        {/* 7. Achievements — 3D Trophy Shelf */}
+        <StageSectionFrame>
+          <AchievementsShowcase />
+        </StageSectionFrame>
 
-        {/* 8. Certificates — 3D Perspective Gallery with Visible Real Thumbnails */}
-        <CertificationsSection />
+        {/* 8. Certificates — Fanned 3D Deck with Real Thumbnails */}
+        <StageSectionFrame>
+          <CertificationsSection />
+        </StageSectionFrame>
 
         {/* GitHub Highlight Band */}
         <section className="section github-section arch-band-alt">

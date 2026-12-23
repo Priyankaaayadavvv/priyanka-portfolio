@@ -8,6 +8,7 @@ import {
   ArrowUpRight,
   ChevronLeft,
   ChevronRight,
+  Layers,
   Maximize2,
   X,
 } from "lucide-react";
@@ -18,6 +19,7 @@ import { MargNetworkVisual } from "@/components/projects/MargNetworkVisual";
 import { GrowthTrackEcosystem } from "@/components/projects/GrowthTrackEcosystem";
 import { GroceryStockLogo } from "@/components/projects/GroceryStockLogo";
 import { PresentationVideoCard } from "@/components/projects/PresentationVideoCard";
+import { ProjectXRayModal } from "@/components/projects/ProjectXRayModal";
 import { useReducedMotionSafe } from "@/hooks/useReducedMotionSafe";
 import type { Project } from "@/types/portfolio";
 import { cn } from "@/lib/utils";
@@ -37,6 +39,7 @@ export interface ProjectDetailModalProps {
 export function ProjectDetailModal({ project, onClose }: ProjectDetailModalProps) {
   const [activeShot, setActiveShot] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [xrayOpen, setXrayOpen] = useState(false);
   const reduceMotion = useReducedMotionSafe();
 
   const screenshots = project?.screenshots ?? [];
@@ -56,6 +59,7 @@ export function ProjectDetailModal({ project, onClose }: ProjectDetailModalProps
 
   function handleModalClose() {
     setLightboxOpen(false);
+    setXrayOpen(false);
     setActiveShot(0);
     onClose();
   }
@@ -250,7 +254,22 @@ export function ProjectDetailModal({ project, onClose }: ProjectDetailModalProps
             </div>
           </div>
         )}
+      <div className="project-modal-footer-bar">
+        <Button
+          variant="secondary"
+          size="md"
+          onClick={() => setXrayOpen(true)}
+          leftIcon={<Layers size={15} />}
+        >
+          See how it&apos;s built
+        </Button>
+      </div>
       </Modal>
+
+      <ProjectXRayModal
+        project={xrayOpen ? project : null}
+        onClose={() => setXrayOpen(false)}
+      />
 
       {/* Fullscreen Screenshot Lightbox */}
       <AnimatePresence>
