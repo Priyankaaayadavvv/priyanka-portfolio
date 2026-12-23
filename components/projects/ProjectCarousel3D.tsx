@@ -202,6 +202,7 @@ export function ProjectCarousel3D({ projects, onInspect }: ProjectCarousel3DProp
       {/* True 3D Cylinder Carousel Stage */}
       <div
         ref={stageRef}
+        data-cursor="ORBIT"
         className={cn("universe-3d-stage", dragging && "is-dragging", isCompactScreen && "is-compact-stage")}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}

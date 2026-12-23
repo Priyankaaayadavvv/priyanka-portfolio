@@ -79,6 +79,7 @@ function Trophy3DCard({
         whileTap={reduceMotion ? undefined : { scale: 0.99 }}
         transition={SPRING_TILT}
         aria-label={`Open ${item.title} hackathon case study`}
+        data-cursor="VIEW"
         className={cn(
           "ach-trophy-card is-clickable",
           item.accent === "amber" ? "is-amber" : "is-burgundy",

@@ -1,135 +1,114 @@
 :root {
   color-scheme: light;
 
-  /* Warm Pastel Editorial Canvas (Primary Default Theme) */
-  --bg-canvas: #FCF8F5;             /* Soft warm ivory */
-  --bg-surface-subtle: #F7ECEF;     /* Whisper light blush */
-  --bg-section-veil: rgba(246, 232, 236, 0.45);
-  --bg-surface: #FFFDFB;            /* Warm pearl paper */
-  --bg-surface-muted: #F2E5DF;      /* Champagne beige */
-  --bg-glass: rgba(255, 251, 248, 0.84);
-  --bg-footer: #F3E6E8;             /* Soft blush champagne footer */
+  /* Warm Ivory & Alabaster Editorial (Primary Default Theme) */
+  --bg-canvas: #FAF7F2;             /* Warm ivory */
+  --bg-surface-subtle: #F3EEE7;     /* Soft alabaster band */
+  --bg-section-veil: rgba(243, 238, 231, 0.78);
+  --bg-surface: #FFFDF9;            /* Crisp warm porcelain card */
+  --bg-surface-muted: #EBE4DA;      /* Soft stone / linen */
+  --bg-glass: rgba(255, 253, 249, 0.86);
+  --bg-footer: #111A16;             /* Deep midnight pine anchor footer */
 
-  /* Warm Editorial Ink (WCAG AA+ contrast) */
-  --text-primary: #2D2226;          /* Deep espresso-plum */
-  --text-secondary: #5B4A50;        /* Warm cocoa-taupe */
-  --text-muted: #7C6870;            /* Soft dusty taupe */
-  --text-on-dark: #FCF6F3;
-  --text-on-dark-muted: #E3D2D5;
+  /* Warm Cocoa & Taupe Typography */
+  --text-primary: #2B2320;          /* Deep warm cocoa */
+  --text-secondary: #5F524A;        /* Warm taupe */
+  --text-muted: #84766D;            /* Muted stone */
+  --text-on-dark: #F2EDE3;          /* Warm ivory */
+  --text-on-dark-muted: #BEB9AC;    /* Soft parchment */
 
-  /* Restrained, Richly Balanced Pastel Accent Palette */
-  --accent-primary: #AE526B;        /* Rich dusty rose */
-  --accent-secondary: #765E9B;      /* Muted iris lavender */
-  --accent-coral: #C67355;          /* Warm terracotta peach */
-  --accent-sage: #4E7A61;           /* Botanical sage */
-  --accent-champagne: #B58A52;      /* Warm antique champagne */
-  --accent-slate: #5B708B;          /* Soft editorial slate */
-  --accent-terracotta: #B84A47;     /* Selective refined red-terracotta accent */
-  --accent-terracotta-soft: rgba(184, 74, 71, 0.12);
-  --accent-chrome: #E2D0C7;         /* Warm champagne trim */
-  --accent-soft: #F9DCE5;           /* Baby pink tint */
-  --accent-violet-soft: #ECE2F8;    /* Soft lilac tint */
-  --accent-coral-soft: #FCE3D5;     /* Apricot peach tint */
-  --accent-on-primary: #FFFDFB;
-  --accent-success: #4E7A61;        /* Botanical sage green */
+  /* Disciplined Editorial Accents (Blush/Rose, Sage/Olive, Subtle Champagne) */
+  --accent-primary: #9E6568;        /* Muted dusty rose (strong AA contrast) */
+  --accent-secondary: #687D6A;      /* Muted botanical sage */
+  --accent-coral: #B88082;          /* Soft blush rose */
+  --accent-sage: #687D6A;           /* Muted sage */
+  --accent-olive: #7D805E;          /* Subtle olive */
+  --accent-champagne: #B5996F;      /* Very subtle champagne */
+  --accent-copper: #A87659;         /* Restrained warm copper */
+  --accent-slate: #74786E;          /* Warm stone slate */
+  --accent-terracotta: #A8725D;     /* Subtle terracotta touch */
+  --accent-terracotta-soft: rgba(168, 114, 93, 0.12);
+  --accent-chrome: #DCD3C6;
+  --accent-soft: rgba(158, 101, 104, 0.10);
+  --accent-violet-soft: rgba(104, 125, 106, 0.10);
+  --accent-coral-soft: rgba(184, 128, 130, 0.12);
+  --accent-on-primary: #FFFDF9;
+  --accent-success: #5F7B64;
 
-  /* Semantic Pastel Aliases */
-  --accent-lavender: rgba(135, 114, 163, 0.22);
-  --accent-lavender-soft: rgba(135, 114, 163, 0.12);
-  --accent-lavender-strong: #6A5784;
-  --accent-blue: rgba(93, 130, 107, 0.22);       /* Mapped to subtle sage */
-  --accent-blue-soft: rgba(93, 130, 107, 0.12);  /* Mapped to subtle sage */
-  --accent-blue-strong: #466653;
-  --accent-pink: rgba(166, 90, 109, 0.20);
-  --accent-pink-soft: rgba(166, 90, 109, 0.11);
-  --accent-pink-strong: #8D4557;
-  --accent-peach: rgba(193, 124, 100, 0.22);
-  --accent-peach-soft: rgba(193, 124, 100, 0.12);
+  /* Semantic Pastel Aliases (Harmonized — Zero Neon/Blue/Purple) */
+  --accent-lavender: rgba(125, 128, 94, 0.20);
+  --accent-lavender-soft: rgba(125, 128, 94, 0.10);
+  --accent-lavender-strong: #5E6146;
+  --accent-blue: rgba(104, 125, 106, 0.22);
+  --accent-blue-soft: rgba(104, 125, 106, 0.10);
+  --accent-blue-strong: #4F6351;
+  --accent-pink: rgba(184, 128, 130, 0.24);
+  --accent-pink-soft: rgba(184, 128, 130, 0.12);
+  --accent-pink-strong: #8B5356;
+  --accent-peach: rgba(181, 153, 111, 0.24);
+  --accent-peach-soft: rgba(181, 153, 111, 0.12);
 
-  /* Named Pastel Swatches */
-  --pastel-blush: #F3D5DC;
-  --pastel-baby-pink: #F9E4E9;
-  --pastel-lavender: #E5DCF0;
-  --pastel-blue: #DDE8E1;           /* Gentle sage-mist */
-  --pastel-mint: #DCEAE1;           /* Subtle sage green */
-  --pastel-sage: #D8E6DC;
-  --pastel-sage-strong: #537560;
-  --pastel-peach: #F6DDD0;
-  --pastel-butter: #F6E9CE;         /* Champagne cream */
-  --pastel-champagne: #EFE2D5;
-  --pastel-pink: #F5DCE3;
-  --pastel-pearl: #FFFDFB;
-  --pastel-taupe: #8D7A80;
+  /* Crisp Fine Borders & Focus */
+  --border-subtle: rgba(43, 35, 32, 0.10);
+  --border-strong: rgba(158, 101, 104, 0.34);
+  --border-glass: rgba(43, 35, 32, 0.11);
+  --focus-ring: #9E6568;
 
-  /* Project Card Soft Visual Tokens */
-  --project-lavender-soft: rgba(135, 114, 163, 0.11);
-  --project-lavender: #E5DCF0;
-  --project-pink-soft: rgba(166, 90, 109, 0.10);
-  --project-pink: #F4D8DF;
-  --project-blue-soft: rgba(93, 130, 107, 0.10);
-  --project-blue: #DCEAE1;
+  /* Soft Natural Studio Lighting */
+  --spotlight-color: rgba(181, 153, 111, 0.10);
+  --spotlight-card: rgba(184, 128, 130, 0.10);
+  --sheen-color: rgba(255, 253, 249, 0.62);
+  --aurora-a: rgba(232, 210, 210, 0.38);
+  --aurora-b: rgba(215, 224, 213, 0.34);
+  --aurora-c: rgba(235, 224, 205, 0.34);
 
-  /* Borders & Focus */
-  --border-subtle: rgba(114, 83, 93, 0.14);
-  --border-strong: rgba(166, 90, 109, 0.34);
-  --border-glass: rgba(255, 255, 255, 0.92);
-  --focus-ring: #A65A6D;
+  /* Layered Realistic Depth Shadows */
+  --shadow-xs: 0 1px 4px rgba(43, 35, 32, 0.05), 0 1px 2px rgba(43, 35, 32, 0.04);
+  --shadow-sm: 0 6px 18px -6px rgba(43, 35, 32, 0.08), 0 2px 6px -2px rgba(43, 35, 32, 0.04);
+  --shadow-md: 0 16px 38px -12px rgba(43, 35, 32, 0.11), 0 4px 12px -4px rgba(43, 35, 32, 0.05);
+  --shadow-lg: 0 26px 60px -16px rgba(43, 35, 32, 0.14), 0 8px 20px -6px rgba(43, 35, 32, 0.06);
+  --shadow-3d-rest: 0 12px 30px -12px rgba(43, 35, 32, 0.10), 0 1px 0 rgba(255, 255, 255, 0.85) inset;
+  --shadow-3d-hover: 0 24px 52px -14px rgba(43, 35, 32, 0.16), 0 6px 18px -6px rgba(158, 101, 104, 0.12), 0 1px 0 rgba(255, 255, 255, 0.92) inset;
+  --shadow-accent: 0 12px 28px -10px rgba(158, 101, 104, 0.36);
 
-  /* Gentle Ambient Lighting (No neon glow) */
-  --spotlight-color: rgba(235, 198, 208, 0.24);
-  --spotlight-card: rgba(166, 90, 109, 0.08);
-  --sheen-color: rgba(255, 255, 255, 0.72);
-  --aurora-a: rgba(243, 206, 216, 0.42);
-  --aurora-b: rgba(225, 212, 240, 0.34);
-  --aurora-c: rgba(246, 219, 200, 0.34);
-
-  /* Soft Editorial Depth & Shadows */
-  --shadow-xs: 0 3px 12px rgba(79, 50, 60, 0.05);
-  --shadow-sm: 0 10px 28px rgba(79, 50, 60, 0.07);
-  --shadow-md: 0 20px 46px rgba(79, 50, 60, 0.09);
-  --shadow-lg: 0 30px 72px rgba(79, 50, 60, 0.12);
-  --shadow-3d-rest: 0 12px 30px -10px rgba(79, 50, 60, 0.09), 0 1px 0 rgba(255, 255, 255, 0.92) inset;
-  --shadow-3d-hover: 0 22px 48px -14px rgba(126, 75, 92, 0.16), 0 0 0 1px rgba(166, 90, 109, 0.18);
-  --shadow-accent: 0 12px 26px -8px rgba(166, 90, 109, 0.30);
-
-  /* Font Stacks — Editorial Serif Display + Clean Humanist Sans */
+  /* Editorial Typography */
   --font-display: "Palatino Linotype", "Book Antiqua", "Iowan Old Style", Georgia, serif;
   --font-sans: "Segoe UI", "Helvetica Neue", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, "Cascadia Mono", Menlo, Monaco, Consolas, monospace;
 
-  /* Fluid Type Scale */
-  --text-hero: clamp(3.4rem, 8.2vw, 7rem);
-  --text-h1: clamp(2.4rem, 4.7vw, 3.9rem);
-  --text-h2: clamp(1.95rem, 3.6vw, 3.1rem);
-  --text-h3: clamp(1.28rem, 1.9vw, 1.65rem);
-  --text-body-lg: clamp(1.0625rem, 1.2vw, 1.18rem);
-  --text-body: 1rem;
+  /* Fluid Scale */
+  --text-hero: clamp(3.1rem, 7vw, 6.0rem);
+  --text-h1: clamp(2.35rem, 4.4vw, 3.65rem);
+  --text-h2: clamp(1.9rem, 3.4vw, 2.95rem);
+  --text-h3: clamp(1.24rem, 1.8vw, 1.56rem);
+  --text-body-lg: clamp(1.04rem, 1.18vw, 1.16rem);
+  --text-body: 0.97rem;
   --text-sm: 0.875rem;
   --text-label: 0.72rem;
   --text-nav: 0.78rem;
   --text-button: 0.86rem;
 
-  /* Spacing & Radii */
+  /* Layout Rhythm & Radii */
   --container-narrow: 48rem;
-  --container-default: 78rem;
-  --container-wide: 88rem;
-  --space-gutter: clamp(1.25rem, 4vw, 2.5rem);
-  --space-section: clamp(4.5rem, 8vw, 7.25rem);
-  --radius-sm: 0.45rem;
+  --container-default: 80rem;
+  --container-wide: 90rem;
+  --space-gutter: clamp(1.25rem, 4vw, 2.75rem);
+  --space-section: clamp(4.75rem, 8vw, 7.25rem);
+  --radius-sm: 0.5rem;
   --radius-md: 0.85rem;
-  --radius-lg: 1.2rem;
-  --radius-xl: 1.65rem;
+  --radius-lg: 1.15rem;
+  --radius-xl: 1.5rem;
   --radius-pill: 9999px;
 
-  /* Motion Timing */
+  /* Motion */
   --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-editorial: cubic-bezier(0.16, 1, 0.3, 1);
-  --duration-fast: 180ms;
-  --duration-base: 300ms;
-  --duration-slow: 520ms;
-  --duration-theme: 420ms;
+  --duration-fast: 160ms;
+  --duration-base: 280ms;
+  --duration-slow: 500ms;
+  --duration-theme: 360ms;
 
-  /* Aliases */
+  /* Legacy Aliases */
   --bg: var(--bg-canvas);
   --surface: var(--bg-surface);
   --surface-2: var(--bg-surface-subtle);
@@ -142,98 +121,77 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  /* Midnight Forest Editorial (Deep Forest Green · Olive · Muted Sage · Antique Champagne) */
-  --bg-canvas: #18231D;             /* Deep forest green */
-  --bg-surface-subtle: #202D24;     /* Dark olive forest */
-  --bg-section-veil: rgba(32, 45, 36, 0.48);
-  --bg-surface: #29372D;            /* Warm forest card surface */
-  --bg-surface-muted: #314135;      /* Elevated olive-moss slate */
-  --bg-glass: rgba(24, 35, 29, 0.86);
-  --bg-footer: #141D18;             /* Deepened canopy floor */
+  /* Deep Midnight Pine (Near-Black Forest Editorial Theme) */
+  --bg-canvas: #0E1512;             /* Deep midnight pine */
+  --bg-surface-subtle: #131C18;     /* Softened pine band */
+  --bg-section-veil: rgba(19, 28, 24, 0.78);
+  --bg-surface: #19241F;            /* Elevated forest-pine surface */
+  --bg-surface-muted: #212F29;      /* Muted deep moss slate */
+  --bg-glass: rgba(19, 28, 24, 0.84);
+  --bg-footer: #0A100D;             /* Deeper pine anchor footer */
 
-  /* Warm Ivory & Earthy Sage Ink (WCAG AA+ contrast) */
-  --text-primary: #F4EFE5;          /* Warm ivory */
-  --text-secondary: #C5C9B9;        /* Muted sage ivory */
-  --text-muted: #9BA391;            /* Soft earthy taupe-sage */
-  --text-on-dark: #F4EFE5;
-  --text-on-dark-muted: #C5C9B9;
+  /* Warm Ivory & Stone Typography */
+  --text-primary: #F2EDE3;          /* Warm ivory */
+  --text-secondary: #C5C2B6;        /* Warm linen-sage */
+  --text-muted: #8F998E;            /* Muted sage-stone */
+  --text-on-dark: #F2EDE3;
+  --text-on-dark-muted: #C5C2B6;
 
-  /* Restrained, Rich Natural Accents — Zero Neon, Zero Burgundy, Zero Purple */
-  --accent-primary: #9EBD95;        /* Luminous botanical sage */
-  --accent-secondary: #D4BE8A;      /* Antique gold-champagne */
-  --accent-coral: #B8B078;          /* Warm olive-ochre */
-  --accent-sage: #9EBD95;           /* Botanical sage */
-  --accent-champagne: #D4BE8A;      /* Antique champagne */
-  --accent-slate: #88B2A2;          /* Soft eucalyptus */
-  --accent-terracotta: #C9715E;     /* Selective warm clay-red accent */
-  --accent-terracotta-soft: rgba(201, 113, 94, 0.16);
-  --accent-chrome: #4E5B4F;         /* Moss trim */
-  --accent-soft: rgba(158, 189, 149, 0.16);
-  --accent-violet-soft: rgba(212, 190, 138, 0.15);
-  --accent-coral-soft: rgba(184, 176, 120, 0.16);
-  --accent-on-primary: #152019;     /* Deep forest ink on sage/champagne CTAs */
-  --accent-success: #92BA92;        /* Soft moss green */
+  /* Disciplined Dark Accents (Muted Sage, Olive, Champagne & Copper) */
+  --accent-primary: #C9AD82;        /* Restrained champagne */
+  --accent-secondary: #8FA88E;      /* Muted sage */
+  --accent-coral: #B88663;          /* Restrained warm copper */
+  --accent-sage: #8FA88E;           /* Muted sage */
+  --accent-olive: #9BA37B;          /* Soft olive */
+  --accent-champagne: #C9AD82;      /* Champagne highlight */
+  --accent-copper: #B88663;         /* Warm copper */
+  --accent-slate: #93A094;          /* Quiet mineral sage */
+  --accent-terracotta: #B88663;
+  --accent-terracotta-soft: rgba(184, 134, 99, 0.15);
+  --accent-chrome: #303F37;
+  --accent-soft: rgba(201, 173, 130, 0.13);
+  --accent-violet-soft: rgba(143, 168, 142, 0.14);
+  --accent-coral-soft: rgba(184, 134, 99, 0.14);
+  --accent-on-primary: #0E1512;
+  --accent-success: #8FA88E;
 
-  /* Semantic Aliases mapped cleanly into Midnight Forest */
-  --accent-lavender: rgba(205, 187, 145, 0.22);
-  --accent-lavender-soft: rgba(205, 187, 145, 0.13);
-  --accent-lavender-strong: #DDD0B0;
-  --accent-blue: rgba(166, 182, 155, 0.22);
-  --accent-blue-soft: rgba(166, 182, 155, 0.13);
-  --accent-blue-strong: #C2D0B8;
-  --accent-pink: rgba(156, 155, 112, 0.22);
-  --accent-pink-soft: rgba(156, 155, 112, 0.13);
-  --accent-pink-strong: #CBC9A4;
-  --accent-peach: rgba(205, 187, 145, 0.20);
-  --accent-peach-soft: rgba(205, 187, 145, 0.12);
+  /* Semantic Aliases */
+  --accent-lavender: rgba(155, 163, 123, 0.24);
+  --accent-lavender-soft: rgba(155, 163, 123, 0.13);
+  --accent-lavender-strong: #BFC7A1;
+  --accent-blue: rgba(143, 168, 142, 0.24);
+  --accent-blue-soft: rgba(143, 168, 142, 0.12);
+  --accent-blue-strong: #B4C8B3;
+  --accent-pink: rgba(184, 134, 99, 0.24);
+  --accent-pink-soft: rgba(184, 134, 99, 0.13);
+  --accent-pink-strong: #D4B094;
+  --accent-peach: rgba(201, 173, 130, 0.26);
+  --accent-peach-soft: rgba(201, 173, 130, 0.13);
 
-  --pastel-blush: #354236;
-  --pastel-baby-pink: #2E3B30;
-  --pastel-lavender: #3A3D31;
-  --pastel-blue: #2B3B31;
-  --pastel-mint: #2D3E33;
-  --pastel-sage: #2C3D32;
-  --pastel-sage-strong: #B6C7AB;
-  --pastel-peach: #3B3B2E;
-  --pastel-butter: #3D3B2C;
-  --pastel-champagne: #3B372B;
-  --pastel-pink: #353F33;
-  --pastel-pearl: #29372D;
-  --pastel-taupe: #9EA695;
+  /* Fine Hairline Borders & Focus */
+  --border-subtle: rgba(242, 237, 227, 0.10);
+  --border-strong: rgba(201, 173, 130, 0.36);
+  --border-glass: rgba(242, 237, 227, 0.12);
+  --focus-ring: #C9AD82;
 
-  /* Project Card Soft Natural Surfaces */
-  --project-lavender-soft: rgba(205, 187, 145, 0.14);
-  --project-lavender: #36392E;
-  --project-pink-soft: rgba(156, 155, 112, 0.14);
-  --project-pink: #323B2F;
-  --project-blue-soft: rgba(166, 182, 155, 0.14);
-  --project-blue: #27382E;
+  /* Soft Warm Studio Lighting */
+  --spotlight-color: rgba(201, 173, 130, 0.09);
+  --spotlight-card: rgba(143, 168, 142, 0.10);
+  --sheen-color: rgba(242, 237, 227, 0.14);
+  --aurora-a: rgba(143, 168, 142, 0.14);
+  --aurora-b: rgba(201, 173, 130, 0.12);
+  --aurora-c: rgba(184, 134, 99, 0.10);
 
-  /* Borders & Focus */
-  --border-subtle: rgba(244, 239, 229, 0.11);
-  --border-strong: rgba(205, 187, 145, 0.34);
-  --border-glass: rgba(244, 239, 229, 0.08);
-  --focus-ring: #CDBB91;
-
-  /* Calm, Natural Ambient Light (No glowing borders) */
-  --spotlight-color: rgba(166, 182, 155, 0.07);
-  --spotlight-card: rgba(205, 187, 145, 0.07);
-  --sheen-color: rgba(244, 239, 229, 0.08);
-  --aurora-a: rgba(166, 182, 155, 0.09);
-  --aurora-b: rgba(156, 155, 112, 0.08);
-  --aurora-c: rgba(205, 187, 145, 0.06);
-
-  /* Grounded Editorial Shadows */
-  --shadow-xs: 0 3px 12px rgba(8, 13, 10, 0.34);
-  --shadow-sm: 0 10px 26px rgba(8, 13, 10, 0.42);
-  --shadow-md: 0 18px 44px rgba(8, 13, 10, 0.50);
-  --shadow-lg: 0 28px 66px rgba(8, 13, 10, 0.58);
-  --shadow-3d-rest: 0 12px 30px -10px rgba(8, 13, 10, 0.52), 0 1px 0 rgba(244, 239, 229, 0.06) inset;
-  --shadow-3d-hover: 0 20px 46px -14px rgba(8, 13, 10, 0.64), 0 0 0 1px rgba(205, 187, 145, 0.24);
-  --shadow-accent: 0 10px 24px -8px rgba(8, 13, 10, 0.48);
+  /* Layered Realistic Forest Depth Shadows */
+  --shadow-xs: 0 2px 8px rgba(4, 8, 6, 0.42);
+  --shadow-sm: 0 8px 22px -6px rgba(4, 8, 6, 0.50);
+  --shadow-md: 0 18px 42px -12px rgba(4, 8, 6, 0.60), 0 1px 0 rgba(242, 237, 227, 0.05) inset;
+  --shadow-lg: 0 28px 66px -16px rgba(4, 8, 6, 0.72), 0 1px 0 rgba(242, 237, 227, 0.07) inset;
+  --shadow-3d-rest: 0 14px 34px -12px rgba(4, 8, 6, 0.56), 0 1px 0 rgba(242, 237, 227, 0.06) inset;
+  --shadow-3d-hover: 0 26px 56px -14px rgba(4, 8, 6, 0.74), 0 0 0 1px rgba(201, 173, 130, 0.28), 0 1px 0 rgba(242, 237, 227, 0.10) inset;
+  --shadow-accent: 0 14px 32px -10px rgba(4, 8, 6, 0.68), 0 0 22px -10px rgba(201, 173, 130, 0.26);
 }
 
-/* Smooth theme transition wave */
 html.theme-transitioning,
 html.theme-transitioning *,
 html.theme-transitioning *::before,

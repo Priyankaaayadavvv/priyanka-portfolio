@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowUpRight, Mail, MapPin, Phone, Send } from "lucide-react";
+import { ArrowUpRight, Mail, MapPin, Send } from "lucide-react";
 import { personalProfile } from "@/data/portfolio";
 import { useReducedMotionSafe } from "@/hooks/useReducedMotionSafe";
 import { EASE_EDITORIAL } from "@/lib/motion";
