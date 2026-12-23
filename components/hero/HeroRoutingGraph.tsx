@@ -96,15 +96,15 @@ function getThemeColors() {
     document.documentElement.dataset.theme === "dark";
   return isDark
     ? {
-        edge: 0x566987,
+        edge: 0x5c5291,
         edgeOpacity: 0.48,
-        activeEdge: 0x7c9bff,
-        nodeBase: 0xa7b5c8,
-        nodeActive: 0x7c9bff,
-        highlight: 0xe8a317,
-        grid: 0x3b4d6b,
-        gridOpacity: 0.3,
-        ring: 0x7c9bff,
+        activeEdge: 0x8c9eff,
+        nodeBase: 0xc5bce8,
+        nodeActive: 0x5eead4,
+        highlight: 0xff7a59,
+        grid: 0x3b3166,
+        gridOpacity: 0.34,
+        ring: 0x8c9eff,
       }
     : {
         edge: 0x738196,

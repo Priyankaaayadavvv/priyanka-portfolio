@@ -12,14 +12,15 @@ import { cn } from "@/lib/utils";
 
 const links = [
   ["Home", "home"],
-  ["Projects", "projects"],
   ["About", "about"],
   ["Education", "education"],
+  ["Projects", "projects"],
   ["Experience", "experience"],
   ["Skills", "skills"],
   ["Achievements", "achievements"],
   ["Certifications", "certifications"],
   ["Contact", "contact"],
+  ["Message Me", "message-me"],
 ] as const;
 
 export function Navbar() {
