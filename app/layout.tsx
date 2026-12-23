@@ -1,6 +1,13 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, IBM_Plex_Sans } from "next/font/google";
 import "./globals.css";
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#F3F5F4" },
+    { media: "(prefers-color-scheme: dark)", color: "#0F1A2E" },
+  ],
+};
 
 const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],

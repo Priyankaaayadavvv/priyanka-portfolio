@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useScroll, useTransform } from "framer-motion";
 import {
   Briefcase,
   Calendar,
@@ -16,9 +16,6 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { SectionHeading } from "@/components/ui/SectionHeading";
-import { Reveal } from "@/components/animations/Reveal";
-import { SectionTechBackdrop } from "@/components/effects/SectionTechBackdrop";
 import { useMounted } from "@/hooks/useMounted";
 import { useReducedMotionSafe } from "@/hooks/useReducedMotionSafe";
 import { experienceItems } from "@/data/portfolio";
@@ -50,10 +47,17 @@ const ROLE_VISUALS = {
  * (with fullscreen lightbox) for Hospitality Head and Documentation Head.
  */
 export function ExperienceLeadershipWorld() {
+  const sectionRef = useRef<HTMLElement>(null);
   const mounted = useMounted();
   const reduceMotion = useReducedMotionSafe();
   const [selectedId, setSelectedId] = useState<string>(experienceItems[0]?.id ?? "hospitality-head");
   const [lightbox, setLightbox] = useState<HackathonPhoto | null>(null);
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start 80%", "end 60%"],
+  });
+  const railScale = useTransform(scrollYProgress, [0, 1], [0, 1]);
 
   const active = experienceItems.find((i) => i.id === selectedId) ?? experienceItems[0];
   const meta = ROLE_VISUALS[active.id as keyof typeof ROLE_VISUALS] ?? ROLE_VISUALS["navigene-intern"];
@@ -70,27 +74,29 @@ export function ExperienceLeadershipWorld() {
 
   return (
     <section
+      ref={sectionRef}
       id="experience"
-      className="section exp-world-section"
+      className="section exp-world-section exp-3d-section"
       aria-label="Experience and Leadership"
     >
-      <div className="exp-world-aurora" aria-hidden="true" />
-      <SectionTechBackdrop variant="timeline-traces" />
-
-      <Reveal>
-        <SectionHeading
-          eyebrow="Experience & Leadership"
-          title="Leading teams & organizing systems"
-          description="Select any role to view my responsibilities, progression, and genuine event photographs."
-          className="mb-12"
-        />
+      <div className="exp-inner">
+        <header className="section-header-clean">
+          <h2>Leading teams &amp; organizing systems</h2>
+          <p>
+            Select any role to view my responsibilities, progression, and genuine event photographs.
+          </p>
+        </header>
 
         <span id="leadership" className="sr-only" aria-hidden="true" />
 
         <div className="exp-world-grid">
-          {/* Role Selector Cards with Animated Connecting Timeline Rail */}
+          {/* Role Selector Cards with Scroll-Drawing 3D Timeline Rail */}
           <div className="exp-objects-stage" role="tablist" aria-label="Experience and leadership roles">
             <span className="exp-timeline-rail" aria-hidden="true">
+              <motion.span
+                className="exp-timeline-scroll-fill"
+                style={reduceMotion ? { scaleY: 1 } : { scaleY: railScale, transformOrigin: "top" }}
+              />
               <motion.i
                 className="exp-timeline-pulse"
                 animate={
@@ -250,7 +256,7 @@ export function ExperienceLeadershipWorld() {
             </AnimatePresence>
           </div>
         </div>
-      </Reveal>
+      </div>
 
       {mounted &&
         createPortal(

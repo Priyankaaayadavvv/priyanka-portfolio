@@ -56,12 +56,14 @@ export function ProjectCarousel3D({ projects, onInspect }: ProjectCarousel3DProp
     return [projects[gtIdx], ...projects.slice(0, gtIdx), ...projects.slice(gtIdx + 1)];
   }, [projects]);
 
+  // Simplified filter bar: All + 4 real tags covering all 5 projects
   const filterTags = useMemo(() => {
-    const unique = new Set<string>();
+    const preferred = ["React", "AI APIs", "Database", "Role-Based Web Platform"];
+    const available = new Set<string>();
     for (const p of orderedProjects) {
-      for (const tag of p.tags) unique.add(tag);
+      for (const tag of p.tags) available.add(tag);
     }
-    return [ALL_FILTER, ...Array.from(unique)];
+    return [ALL_FILTER, ...preferred.filter((t) => available.has(t))];
   }, [orderedProjects]);
 
   const [selectedTag, setSelectedTag] = useState<string>(ALL_FILTER);
@@ -129,8 +131,23 @@ export function ProjectCarousel3D({ projects, onInspect }: ProjectCarousel3DProp
 
   const isPaused = isHovered || isFocused || isTouched || dragging || reduceMotion || total <= 1;
 
+  // Pause orbit auto-rotation automatically when scrolled off-screen
+  const [inView, setInView] = useState(true);
+  const shellRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
-    if (!autoOrbit || isPaused) return;
+    const node = shellRef.current;
+    if (!node) return;
+    const io = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0.08 }
+    );
+    io.observe(node);
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!autoOrbit || isPaused || !inView) return;
     const timer = window.setInterval(() => {
       if (document.hidden) return;
       const nextStep = Math.round(angleTarget.get() / stepDeg) - 1;
@@ -138,7 +155,7 @@ export function ProjectCarousel3D({ projects, onInspect }: ProjectCarousel3DProp
       setActiveIndex(normalizeIndex(-nextStep, total));
     }, 5200);
     return () => window.clearInterval(timer);
-  }, [autoOrbit, isPaused, angleTarget, total, stepDeg]);
+  }, [autoOrbit, isPaused, inView, angleTarget, total, stepDeg]);
 
   function normalizeIndex(raw: number, len: number): number {
     if (len <= 0) return 0;
@@ -256,7 +273,8 @@ export function ProjectCarousel3D({ projects, onInspect }: ProjectCarousel3DProp
 
   return (
     <div
-      className="universe-carousel-shell orbit-refined-shell"
+      ref={shellRef}
+      className="universe-carousel-shell orbit-refined-shell orbit-cinematic"
       onKeyDown={handleKeyDown}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
@@ -360,7 +378,7 @@ export function ProjectCarousel3D({ projects, onInspect }: ProjectCarousel3DProp
                     </div>
                     <p>{project.shortLabel}</p>
                     <div className="universe-panel-tags">
-                      {project.tags.slice(0, 3).map((tag) => (
+                      {project.tags.map((tag) => (
                         <span key={tag} className="universe-mini-tag">
                           {tag}
                         </span>
@@ -403,6 +421,7 @@ export function ProjectCarousel3D({ projects, onInspect }: ProjectCarousel3DProp
                   >
                     <div className="universe-panel-preview orbit-panel-preview">
                       <PanelVisual project={project} eager={idx === 0} />
+                      <span className="orbit-card-gloss" aria-hidden="true" />
                       {project.liveStatus === "verified" && (
                         <span className="universe-live-chip orbit-live-chip">Live</span>
                       )}
@@ -420,13 +439,14 @@ export function ProjectCarousel3D({ projects, onInspect }: ProjectCarousel3DProp
                       </div>
                       <p>{project.shortLabel}</p>
                       <div className="universe-panel-tags">
-                        {project.tags.slice(0, 3).map((tag) => (
+                        {project.tags.map((tag) => (
                           <span key={tag} className="universe-mini-tag">
                             {tag}
                           </span>
                         ))}
                       </div>
                     </div>
+                    {isFront && <span className="orbit-front-reflection" aria-hidden="true" />}
                   </button>
                 </div>
               );
@@ -481,14 +501,15 @@ export function ProjectCarousel3D({ projects, onInspect }: ProjectCarousel3DProp
         <span>Drag, swipe, use arrows, or select a project</span>
       </div>
 
-      {/* Active Project Detail Panel */}
+      {/* Active Project Detail Panel with smooth 3D hinge transition */}
       <AnimatePresence mode="wait">
         <motion.article
           key={activeProject.id}
-          initial={reduceMotion ? false : { opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={reduceMotion ? undefined : { opacity: 0, y: -8 }}
-          transition={{ duration: 0.26, ease: EASE_EDITORIAL }}
+          initial={reduceMotion ? false : { opacity: 0, y: 14, rotateX: 8, scale: 0.985 }}
+          animate={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }}
+          exit={reduceMotion ? undefined : { opacity: 0, y: -10, rotateX: -6, scale: 0.985 }}
+          transition={{ duration: 0.34, ease: EASE_EDITORIAL }}
+          style={reduceMotion ? undefined : { transformPerspective: 1200, transformOrigin: "center top" }}
           aria-live="polite"
           className="orbit-detail-panel orbit-refined-detail"
         >

@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { motion } from "framer-motion";
 import {
   ArrowDown,
   ArrowUpRight,
@@ -14,10 +15,9 @@ import { Navbar } from "@/components/navigation/Navbar";
 import { Logo } from "@/components/ui/Logo";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
-import { SectionHeading } from "@/components/ui/SectionHeading";
 import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
-import { Reveal } from "@/components/animations/Reveal";
 import { DepthImageFrame } from "@/components/animations/DepthImageFrame";
+import { HeroAvatarStage } from "@/components/hero/HeroAvatarStage";
 import { HeroRoutingGraphLoader } from "@/components/hero/HeroRoutingGraphLoader";
 import { EducationSection } from "@/components/education/EducationSection";
 import { AchievementsShowcase } from "@/components/achievements/AchievementsShowcase";
@@ -25,16 +25,25 @@ import { CertificationsSection } from "@/components/certifications/Certification
 import { ExperienceLeadershipWorld } from "@/components/experience/ExperienceLeadershipWorld";
 import { TechnicalSkills } from "@/components/skills/TechnicalSkills";
 import { ProjectUniverse } from "@/components/projects/ProjectUniverse";
+import { GlassContactPortal } from "@/components/contact/GlassContactPortal";
+import { useReducedMotionSafe } from "@/hooks/useReducedMotionSafe";
 import { aboutProfile, personalProfile } from "@/data/portfolio";
+import { EASE_EDITORIAL } from "@/lib/motion";
 
 export function PortfolioPage() {
+  const reduceMotion = useReducedMotionSafe();
+
   return (
     <>
+      <a href="#main-content" className="skip-link">
+        Skip to content
+      </a>
+
       <Navbar />
 
-      <main className="portfolio-main">
-        {/* Hero — Text and buttons paint immediately; Three.js graph lazy-loads */}
-        <section id="home" className="hero arch-hero">
+      <main id="main-content" className="portfolio-main">
+        {/* Hero — Text & buttons render immediately; Avatar centerpiece inside Three.js routing graph */}
+        <section id="home" className="hero arch-hero hero-immersive">
           <div className="arch-hero-inner">
             <div className="arch-hero-copy">
               <div className="arch-status-line">
@@ -87,8 +96,14 @@ export function PortfolioPage() {
               </div>
             </div>
 
-            <div className="arch-hero-visual">
-              <HeroRoutingGraphLoader />
+            {/* Connected 3D Scene: Three.js Dijkstra routing graph wrapping behind/around the Avatar centerpiece */}
+            <div className="hero-3d-scene">
+              <div className="hero-graph-layer">
+                <HeroRoutingGraphLoader />
+              </div>
+              <div className="hero-avatar-layer">
+                <HeroAvatarStage />
+              </div>
             </div>
           </div>
 
@@ -116,36 +131,43 @@ export function PortfolioPage() {
           </div>
         </section>
 
-        {/* Projects — Restored & upgraded 360° Orbit with GrowthTrack first */}
+        {/* Projects — Deeper Cinematic 360° Orbit (GrowthTrack in front + All + 4 filters) */}
         <ProjectUniverse />
 
-        {/* About */}
+        {/* About — Layered 3D Portrait Depth */}
         <section id="about" className="section arch-band-alt about-section about-exhibition">
-          <Reveal className="about-exhibit-grid">
-            <div className="about-portrait-pedestal">
-              <DepthImageFrame className="portrait-frame portrait-exhibit-frame" maxTilt={5}>
+          <div className="about-exhibit-grid">
+            <div className="about-portrait-pedestal about-depth-stack">
+              <span className="portrait-depth-plate plate-rear" aria-hidden="true" />
+              <span className="portrait-depth-plate plate-mid" aria-hidden="true" />
+              <DepthImageFrame className="portrait-frame portrait-exhibit-frame" maxTilt={8}>
                 <div className="portrait-mat">
                   <Image
                     src={personalProfile.portraitPath}
                     alt={personalProfile.fullName}
                     width={672}
                     height={605}
-                    priority
+                    loading="lazy"
                     className="portrait-image"
                   />
                 </div>
               </DepthImageFrame>
-              <div className="portrait-caption-tag">
+              <div className="portrait-caption-tag portrait-float-tag">
                 <MapPin size={12} aria-hidden="true" />
                 <span>{personalProfile.location}</span>
               </div>
             </div>
 
-            <div className="about-exhibit-copy">
-              <SectionHeading
-                eyebrow={aboutProfile.eyebrow}
-                title={aboutProfile.heading}
-              />
+            <motion.div
+              className="about-exhibit-copy"
+              initial={reduceMotion ? false : { opacity: 0.35, x: 22 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              transition={{ duration: 0.52, ease: EASE_EDITORIAL }}
+            >
+              <header className="section-header-clean">
+                <h2>{aboutProfile.heading}</h2>
+              </header>
               <p className="about-summary-text">{aboutProfile.summary}</p>
 
               <div className="about-meta-card">
@@ -172,32 +194,31 @@ export function PortfolioPage() {
               </div>
 
               <a className="text-link" href="#projects">
-                Explore My Projects <ArrowUpRight size={15} />
+                Explore My Projects <ArrowUpRight size={15} aria-hidden="true" />
               </a>
-            </div>
-          </Reveal>
+            </motion.div>
+          </div>
         </section>
 
-        {/* Education */}
+        {/* Education — Scroll-Drawing 3D Timeline */}
         <EducationSection />
 
-        {/* Experience & Leadership */}
+        {/* Experience & Leadership — Scroll-Linked Role Timeline + Real Galleries */}
         <ExperienceLeadershipWorld />
 
-        {/* Technical Skills Explorer */}
+        {/* Skills — Interactive 3D Constellation + Readable List Alongside */}
         <TechnicalSkills />
 
-        {/* Achievements */}
+        {/* Achievements — 3D Flip Cards + Case Studies */}
         <AchievementsShowcase />
 
-        {/* Credentials Library */}
+        {/* Certificates — 3D Perspective Gallery with Visible Real Thumbnails */}
         <CertificationsSection />
 
         {/* GitHub Highlight Band */}
         <section className="section github-section arch-band-alt">
           <div className="github-card">
             <div>
-              <span className="eyebrow github-eyebrow">Open source</span>
               <h2>GitHub repositories</h2>
               <p>Browse my public code, experiments, and project repositories directly on GitHub.</p>
             </div>
@@ -216,7 +237,7 @@ export function PortfolioPage() {
         </section>
       </main>
 
-      {/* High-Contrast Dark Anchor Footer */}
+      {/* Contact Footer with Restored & Upgraded 3D Envelope */}
       <footer id="contact" className="editorial-footer arch-footer">
         <div className="footer-inner">
           <div className="footer-top">
@@ -226,6 +247,7 @@ export function PortfolioPage() {
                 <MapPin size={14} aria-hidden="true" />
                 <span>{personalProfile.location}</span>
               </p>
+              <GlassContactPortal />
             </div>
 
             <div className="ed-footer-right">
@@ -309,7 +331,7 @@ export function PortfolioPage() {
           <div className="footer-bottom">
             <span>© {personalProfile.fullName}</span>
             <a href="#home" className="footer-top-link">
-              Back to top <ArrowUpRight size={14} />
+              Back to top <ArrowUpRight size={14} aria-hidden="true" />
             </a>
           </div>
         </div>

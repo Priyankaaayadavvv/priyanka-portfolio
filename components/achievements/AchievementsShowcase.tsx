@@ -1,11 +1,8 @@
 "use client";
 
-import { useRef, useState, type MouseEvent } from "react";
-import { motion, useMotionTemplate, useMotionValue, useSpring, useTransform } from "framer-motion";
-import { ArrowUpRight, Award, Eye, MapPin, Sparkles, Trophy, Users } from "lucide-react";
-import { SectionHeading } from "@/components/ui/SectionHeading";
-import { Reveal } from "@/components/animations/Reveal";
-import { SectionTechBackdrop } from "@/components/effects/SectionTechBackdrop";
+import { useState } from "react";
+import { motion } from "framer-motion";
+import { ArrowUpRight, Award, Eye, MapPin, RotateCw, Trophy, Users } from "lucide-react";
 import { HackathonCaseStudyModal } from "@/components/achievements/HackathonCaseStudyModal";
 import { useReducedMotionSafe } from "@/hooks/useReducedMotionSafe";
 import {
@@ -14,177 +11,171 @@ import {
   hackathonCaseStudies,
 } from "@/data/portfolio";
 import type { HackathonAchievement, HackathonCaseStudy } from "@/types/portfolio";
-import { EASE_EDITORIAL, SPRING_TILT } from "@/lib/motion";
+import { EASE_EDITORIAL } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
-function Trophy3DCard({
+/**
+ * Interactive 3D Flip Card for major hackathon achievements:
+ * Front: Dimensional trophy/rank pedestal with Top 8 highlight.
+ * Back: Expanded description, location, project tag, and Case Study trigger.
+ */
+function FlipAchievementCard({
   item,
   index,
-  onOpen,
+  onOpenStudy,
 }: {
   item: HackathonAchievement;
   index: number;
-  onOpen: () => void;
+  onOpenStudy: () => void;
 }) {
-  const ref = useRef<HTMLButtonElement>(null);
   const reduceMotion = useReducedMotionSafe();
-  const [hovered, setHovered] = useState(false);
-
-  const px = useMotionValue(0.5);
-  const py = useMotionValue(0.5);
-  const sx = useSpring(px, SPRING_TILT);
-  const sy = useSpring(py, SPRING_TILT);
-
-  const rotateX = useTransform(sy, [0, 1], [11, -11]);
-  const rotateY = useTransform(sx, [0, 1], [-12, 12]);
-  const lightX = useTransform(sx, [0, 1], ["12%", "88%"]);
-  const lightY = useTransform(sy, [0, 1], ["12%", "88%"]);
-  const spotlight = useMotionTemplate`radial-gradient(320px circle at ${lightX} ${lightY}, var(--ach-glow), transparent 70%)`;
-
-  function handleMove(event: MouseEvent<HTMLButtonElement>) {
-    if (reduceMotion || !ref.current) return;
-    if (typeof window !== "undefined" && window.matchMedia("(hover: none)").matches) return;
-    const rect = ref.current.getBoundingClientRect();
-    px.set(Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width)));
-    py.set(Math.min(1, Math.max(0, (event.clientY - rect.top) / rect.height)));
-  }
-
-  function handleLeave() {
-    setHovered(false);
-    px.set(0.5);
-    py.set(0.5);
-  }
+  const [flipped, setFlipped] = useState(false);
 
   return (
     <motion.div
-      initial={reduceMotion ? false : { opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={reduceMotion ? false : { opacity: 0.25, y: 26, rotateX: 16 }}
+      whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
       viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.6, delay: index * 0.1, ease: EASE_EDITORIAL }}
-      className="perspective-stage"
+      transition={{ duration: 0.56, delay: index * 0.1, ease: EASE_EDITORIAL }}
+      style={{ transformPerspective: 1100 }}
+      className="ach-flip-stage"
     >
-      <motion.button
-        ref={ref}
-        type="button"
-        onClick={onOpen}
-        onMouseMove={handleMove}
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={handleLeave}
-        style={
-          reduceMotion
-            ? undefined
-            : { rotateX, rotateY, transformStyle: "preserve-3d" }
-        }
-        whileHover={reduceMotion ? undefined : { y: -8, scale: 1.028 }}
-        whileTap={reduceMotion ? undefined : { scale: 0.99 }}
-        transition={SPRING_TILT}
-        aria-label={`Open ${item.title} hackathon case study`}
-        data-cursor="VIEW"
-        className={cn(
-          "ach-trophy-card is-clickable",
-          item.accent === "amber" ? "is-amber" : "is-burgundy",
-          hovered && "is-hovered"
-        )}
+      <motion.div
+        className={cn("ach-flip-inner", flipped && "is-flipped")}
+        animate={reduceMotion ? undefined : { rotateY: flipped ? 180 : 0 }}
+        transition={{ duration: 0.56, ease: EASE_EDITORIAL }}
+        style={{ transformStyle: "preserve-3d" }}
       >
-        {!reduceMotion && (
-          <motion.div
-            aria-hidden="true"
-            className="ach-card-light"
-            style={{ background: spotlight, opacity: hovered ? 1 : 0 }}
-          />
-        )}
-
-        <div className="ach-card-top">
-          <div
-            className="ach-trophy-pedestal"
-            style={{ transform: reduceMotion ? undefined : "translateZ(26px)" }}
-          >
-            <span className="ach-pedestal-ring" aria-hidden="true" />
-            <span className="ach-pedestal-core" aria-hidden="true">
-              {index === 0 ? <Trophy size={22} /> : <Award size={22} />}
+        {/* Front Face */}
+        <div
+          className={cn(
+            "ach-flip-face ach-flip-front",
+            index === 0 ? "is-primary-milestone" : "is-secondary-milestone"
+          )}
+          aria-hidden={flipped}
+        >
+          <div className="ach-front-top">
+            <span className="ach-pedestal-icon" aria-hidden="true">
+              {index === 0 ? <Trophy size={24} /> : <Award size={24} />}
+            </span>
+            <span className={cn("ach-rank-pill", index === 0 && "is-amber")}>
+              {item.rankBadge}
             </span>
           </div>
 
-          <div
-            className="ach-rank-stack"
-            style={{ transform: reduceMotion ? undefined : "translateZ(22px)" }}
-          >
-            <span className="ach-rank-figure">{item.rankBadge}</span>
-            <span className="ach-rank-caption">{item.result}</span>
+          <div className="ach-front-body">
+            <h3>{item.title}</h3>
+            <p className="ach-front-result">{item.result}</p>
+            <div className="ach-meta-row">
+              <span className="ach-meta-pill">
+                <MapPin size={12} aria-hidden="true" />
+                {item.location}
+              </span>
+              {item.project && (
+                <span className="ach-meta-pill">Project: {item.project}</span>
+              )}
+            </div>
+          </div>
+
+          <div className="ach-face-actions">
+            <button
+              type="button"
+              className="ach-flip-btn"
+              onClick={() => setFlipped(true)}
+              aria-expanded={flipped}
+              tabIndex={flipped ? -1 : 0}
+            >
+              <RotateCw size={14} aria-hidden="true" />
+              <span>Flip for details</span>
+            </button>
+            <button
+              type="button"
+              className="ach-case-btn"
+              onClick={onOpenStudy}
+              tabIndex={flipped ? -1 : 0}
+            >
+              <Eye size={14} aria-hidden="true" />
+              <span>Case study</span>
+              <ArrowUpRight size={14} aria-hidden="true" />
+            </button>
           </div>
         </div>
 
+        {/* Back Face */}
         <div
-          className="ach-card-content"
-          style={{ transform: reduceMotion ? undefined : "translateZ(14px)" }}
+          className="ach-flip-face ach-flip-back"
+          aria-hidden={!flipped}
         >
-          <div className="ach-eyebrow-row">
-            <span className="ach-cat-tag">
-              <Sparkles size={11} aria-hidden="true" />
-              Hackathon Case Study
+          <div className="ach-back-top">
+            <span className="ach-back-kicker">{item.location}</span>
+            <span className={cn("ach-rank-pill", index === 0 && "is-amber")}>
+              {item.rankBadge}
             </span>
           </div>
 
           <h3>{item.title}</h3>
-          <p className="ach-desc">{item.description}</p>
+          <p className="ach-back-desc">{item.description}</p>
+          {item.project && (
+            <p className="ach-back-project">
+              Built project: <strong>{item.project}</strong>
+            </p>
+          )}
 
-          <div className="ach-meta-row">
-            <span className="ach-meta-pill">
-              <MapPin size={12} aria-hidden="true" />
-              {item.location}
-            </span>
-            {item.project && (
-              <span className="ach-meta-pill is-project">
-                Project: {item.project}
-              </span>
-            )}
-          </div>
-
-          <div className="ach-open-case-bar">
-            <Eye size={14} aria-hidden="true" />
-            <span>Open Case Study & Gallery</span>
-            <ArrowUpRight size={14} aria-hidden="true" />
+          <div className="ach-face-actions">
+            <button
+              type="button"
+              className="ach-flip-btn"
+              onClick={() => setFlipped(false)}
+              aria-expanded={flipped}
+              tabIndex={flipped ? 0 : -1}
+            >
+              <RotateCw size={14} aria-hidden="true" />
+              <span>Flip back</span>
+            </button>
+            <button
+              type="button"
+              className="ach-case-btn is-primary"
+              onClick={onOpenStudy}
+              tabIndex={flipped ? 0 : -1}
+            >
+              <Eye size={14} aria-hidden="true" />
+              <span>Open gallery</span>
+              <ArrowUpRight size={14} aria-hidden="true" />
+            </button>
           </div>
         </div>
-      </motion.button>
+      </motion.div>
     </motion.div>
   );
 }
 
 /**
- * Interactive 3D Achievements Exhibition:
- * - Clickable Hackathon cards opening distinct cinematic GrowthTrack & MARG case studies
- * - Distinct editorial Event Pass Ribbon for Pragyan Tech Fest volunteer involvement
+ * Interactive 3D Achievements Showcase:
+ * 3D flip cards opening the genuine GrowthTrack & MARG case study modals,
+ * paired with the Pragyan Tech Fest volunteer record.
  */
 export function AchievementsShowcase() {
   const reduceMotion = useReducedMotionSafe();
   const [activeStudy, setActiveStudy] = useState<HackathonCaseStudy | null>(null);
 
   return (
-    <section id="achievements" className="section achievements-section">
-      <div className="ach-bg-glow" aria-hidden="true" />
-      <SectionTechBackdrop variant="spotlight-facets" />
+    <section id="achievements" className="section achievements-section ach-3d-section">
+      <div className="ach-inner">
+        <header className="section-header-clean">
+          <h2>Milestones that shaped my journey</h2>
+          <p>
+            Flip either hackathon card for quick details, or open its full case study
+            to browse genuine event photographs.
+          </p>
+        </header>
 
-      <Reveal>
-        <SectionHeading
-          eyebrow="Recognition & Involvement"
-          title="Milestones that shaped my journey"
-          description="Select either hackathon card to read the project details and browse genuine event photographs."
-          className="mb-12"
-        />
-
-        <div className="ach-group-label">
-          <Trophy size={13} aria-hidden="true" />
-          <span>Hackathon Case Studies</span>
-        </div>
-
-        <div className="ach-trophy-grid">
+        <div className="ach-trophy-grid ach-flip-grid">
           {hackathonAchievements.map((item, idx) => (
-            <Trophy3DCard
+            <FlipAchievementCard
               key={item.id}
               item={item}
               index={idx}
-              onOpen={() => {
+              onOpenStudy={() => {
                 const study = hackathonCaseStudies[item.id as HackathonCaseStudy["id"]];
                 if (study) setActiveStudy(study);
               }}
@@ -193,7 +184,7 @@ export function AchievementsShowcase() {
         </div>
 
         <div className="ach-group-label is-involvement">
-          <Users size={13} aria-hidden="true" />
+          <Users size={14} aria-hidden="true" />
           <span>Event Involvement</span>
         </div>
 
@@ -201,11 +192,10 @@ export function AchievementsShowcase() {
           {eventInvolvement.map((entry) => (
             <motion.article
               key={entry.id}
-              initial={reduceMotion ? false : { opacity: 0, x: -16 }}
+              initial={reduceMotion ? false : { opacity: 0.3, x: -18 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.52, ease: EASE_EDITORIAL }}
-              whileHover={reduceMotion ? undefined : { y: -2 }}
+              transition={{ duration: 0.45, ease: EASE_EDITORIAL }}
               className="ach-volunteer-pass"
             >
               <div className="ach-pass-stub">
@@ -223,8 +213,7 @@ export function AchievementsShowcase() {
             </motion.article>
           ))}
         </div>
-
-      </Reveal>
+      </div>
 
       <HackathonCaseStudyModal
         study={activeStudy}

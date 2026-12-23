@@ -11,9 +11,7 @@ import {
   Sparkles,
   Wrench,
 } from "lucide-react";
-import { SectionHeading } from "@/components/ui/SectionHeading";
-import { Reveal } from "@/components/animations/Reveal";
-import { SectionTechBackdrop } from "@/components/effects/SectionTechBackdrop";
+import { SkillConstellation3D } from "@/components/skills/SkillConstellation3D";
 import { useReducedMotionSafe } from "@/hooks/useReducedMotionSafe";
 import { technicalSkillCategories } from "@/data/portfolio";
 import { EASE_EDITORIAL } from "@/lib/motion";
@@ -29,9 +27,8 @@ const CATEGORY_ICONS = {
 } as const;
 
 /**
- * Single unified interactive Technical Skills explorer.
- * Replaces the previous constellation tree and duplicate cards with one clear,
- * responsive category-and-detail layout covering all six approved categories.
+ * Interactive 3D Skill Constellation paired directly alongside
+ * the readable 6-category Technical Skills explorer.
  */
 export function TechnicalSkills() {
   const categories = technicalSkillCategories;
@@ -62,8 +59,7 @@ export function TechnicalSkills() {
       const target = categories[nextIdx];
       if (target) {
         setActiveId(target.id);
-        const btn = document.getElementById(`skill-tab-${target.id}`);
-        btn?.focus();
+        document.getElementById(`skill-tab-${target.id}`)?.focus();
       }
     }
   }
@@ -71,23 +67,28 @@ export function TechnicalSkills() {
   return (
     <section
       id="skills"
-      className="section skills-explorer-section"
+      className="section skills-explorer-section skills-3d-section"
       aria-label="Technical Skills"
     >
-      <div className="skills-explorer-wash" aria-hidden="true" />
-      <SectionTechBackdrop variant="constellation-glyphs" />
-
       <div className="skills-explorer-inner">
-        <Reveal>
-          <SectionHeading
-            eyebrow="Technical Skills"
-            title="Tools & technologies I work with"
-            description="Select any category to explore the languages, frameworks, and tools I use across my projects and coursework."
-            className="mb-10"
+        <header className="section-header-clean">
+          <h2>Tools &amp; technologies I work with</h2>
+          <p>
+            Select any category or click a node in the constellation to explore the
+            languages, frameworks, and tools used across my projects and coursework.
+          </p>
+        </header>
+
+        <div className="skills-3d-grid">
+          {/* Interactive 3D Skill Constellation */}
+          <SkillConstellation3D
+            categories={categories}
+            activeCategoryId={activeCategory.id}
+            onSelectCategory={setActiveId}
           />
 
-          <div className="skills-explorer-card">
-            {/* Left / Top Category Selector */}
+          {/* Readable Interactive Category List + Detail Panel */}
+          <div className="skills-explorer-card skills-side-panel">
             <div
               className="skills-tab-list"
               role="tablist"
@@ -108,107 +109,60 @@ export function TechnicalSkills() {
                     tabIndex={isActive ? 0 : -1}
                     onClick={() => setActiveId(cat.id)}
                     onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                    className={cn(
-                      "skills-tab-btn",
-                      `skill-tone-${cat.accent}`,
-                      isActive && "is-active"
-                    )}
+                    className={cn("skills-tab-btn", isActive && "is-active")}
                   >
-                    {isActive && !reduceMotion && (
-                      <motion.span
-                        layoutId="skills-active-surface"
-                        className="skills-tab-active-bg"
-                        transition={{ duration: 0.34, ease: EASE_EDITORIAL }}
-                      />
-                    )}
-                    {isActive && reduceMotion && (
-                      <span className="skills-tab-active-bg" />
-                    )}
-
-                    <span className="skills-tab-icon" aria-hidden="true">
-                      <Icon size={17} />
+                    <Icon size={17} aria-hidden="true" className="skills-tab-icon" />
+                    <span className="skills-tab-copy">
+                      <strong>{cat.category}</strong>
+                      <small>{cat.shortNote}</small>
                     </span>
-
-                    <span className="skills-tab-text">
-                      <span className="skills-tab-title">{cat.category}</span>
-                      <span className="skills-tab-sub">{cat.shortNote}</span>
-                    </span>
-
-                    <span className="skills-tab-right" aria-hidden="true">
-                      <span className="skills-tab-count">{cat.skills.length}</span>
-                      <ChevronRight size={15} className="skills-tab-arrow" />
-                    </span>
+                    <ChevronRight size={15} aria-hidden="true" className="skills-tab-arrow" />
                   </button>
                 );
               })}
             </div>
 
-            {/* Right / Bottom Active Category Detail Panel */}
-            <div className="skills-detail-stage perspective-stage">
+            <div className="skills-detail-stage">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={activeCategory.id}
                   id={`skill-panel-${activeCategory.id}`}
                   role="tabpanel"
                   aria-labelledby={`skill-tab-${activeCategory.id}`}
-                  initial={reduceMotion ? false : { opacity: 0, y: 14, rotateX: 6, scale: 0.985 }}
-                  animate={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }}
-                  exit={reduceMotion ? undefined : { opacity: 0, y: -10, rotateX: -4, scale: 0.985 }}
-                  transition={{ duration: 0.3, ease: EASE_EDITORIAL }}
-                  style={reduceMotion ? undefined : { transformStyle: "preserve-3d" }}
-                  className={cn("skills-detail-panel", `skill-tone-${activeCategory.accent}`)}
+                  initial={reduceMotion ? false : { opacity: 0, x: 12 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={reduceMotion ? undefined : { opacity: 0, x: -10 }}
+                  transition={{ duration: 0.24, ease: EASE_EDITORIAL }}
+                  className="skills-detail-content"
                 >
                   <div className="skills-detail-head">
-                    <span className="skills-detail-icon" aria-hidden="true">
-                      <ActiveIcon size={22} />
+                    <span className="skills-detail-icon-wrap" aria-hidden="true">
+                      <ActiveIcon size={20} />
                     </span>
                     <div>
                       <h3>{activeCategory.category}</h3>
-                      <p className="skills-detail-count">
-                        {activeCategory.skills.length}{" "}
-                        {activeCategory.skills.length === 1 ? "technology" : "technologies"}
-                      </p>
+                      <p className="skills-detail-short">{activeCategory.shortNote}</p>
                     </div>
                   </div>
 
                   <p className="skills-detail-desc">{activeCategory.description}</p>
 
-                  <div
-                    className="skills-chip-grid"
-                    role="list"
-                    aria-label={`${activeCategory.category} technologies`}
-                  >
-                    {activeCategory.skills.map((skill, idx) => (
-                      <motion.div
-                        key={skill}
-                        role="listitem"
-                        initial={reduceMotion ? false : { opacity: 0, y: 10, scale: 0.94 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        whileHover={reduceMotion ? undefined : { y: -3, scale: 1.05 }}
-                        transition={{
-                          duration: 0.26,
-                          delay: reduceMotion ? 0 : idx * 0.04,
-                          ease: EASE_EDITORIAL,
-                        }}
-                        className="skills-tech-chip"
-                      >
-                        <span className="skills-tech-dot" aria-hidden="true" />
-                        <span>{skill}</span>
-                      </motion.div>
+                  <div className="skills-chips-grid">
+                    {activeCategory.skills.map((skill) => (
+                      <span key={skill} className="skills-tech-chip">
+                        {skill}
+                      </span>
                     ))}
                   </div>
 
                   {activeCategory.appliedIn && (
-                    <div className="skills-applied-note">
-                      <span className="skills-applied-label">In practice</span>
-                      <p>{activeCategory.appliedIn}</p>
-                    </div>
+                    <p className="skills-applied-note">{activeCategory.appliedIn}</p>
                   )}
                 </motion.div>
               </AnimatePresence>
             </div>
           </div>
-        </Reveal>
+        </div>
       </div>
     </section>
   );
