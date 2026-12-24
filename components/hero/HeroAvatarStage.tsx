@@ -14,7 +14,7 @@ import { EASE_EDITORIAL } from "@/lib/motion";
  * Designed to sit directly in front of the Three.js Dijkstra routing graph
  * as one connected 3D hero scene.
  */
-export function HeroAvatarStage() {
+export function HeroAvatarStage({ isSpeaking = false }: { isSpeaking?: boolean }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotionSafe();
 
@@ -73,12 +73,24 @@ export function HeroAvatarStage() {
         style={reduceMotion ? undefined : { x: backX, y: backY }}
       />
 
-      {/* Pointer-tilted floating 3D avatar frame */}
+      {/* Pointer-tilted floating 3D avatar frame (gentle speaking motion when intro.mp3 plays) */}
       <motion.div
-        className="cobalt-avatar-rig"
+        className={`cobalt-avatar-rig ${isSpeaking ? "is-speaking" : ""}`}
         style={reduceMotion ? undefined : { rotateX, rotateY, transformStyle: "preserve-3d" }}
-        animate={reduceMotion ? undefined : { y: [0, -9, 0] }}
-        transition={reduceMotion ? undefined : { duration: 5.4, repeat: Infinity, ease: "easeInOut" }}
+        animate={
+          reduceMotion
+            ? undefined
+            : isSpeaking
+              ? { y: [0, -7, -2, -8, 0], rotateZ: [0, 0.9, -0.7, 0.6, 0] }
+              : { y: [0, -9, 0], rotateZ: 0 }
+        }
+        transition={
+          reduceMotion
+            ? undefined
+            : isSpeaking
+              ? { duration: 1.9, repeat: Infinity, ease: "easeInOut" }
+              : { duration: 5.4, repeat: Infinity, ease: "easeInOut" }
+        }
       >
         <div className="cobalt-avatar-frame">
           <div className="cobalt-avatar-inner">

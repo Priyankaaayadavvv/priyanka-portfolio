@@ -1,7 +1,8 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { useCallback, useEffect, useRef, useState } from "react";
+import Image from "next/image";
+import { AnimatePresence, motion, useScroll, useTransform } from "framer-motion";
 import {
   ArrowDown,
   ArrowUpRight,
@@ -10,6 +11,8 @@ import {
   Mail,
   MapPin,
   Phone,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import { Navbar } from "@/components/navigation/Navbar";
 import { JourneyLine3D } from "@/components/navigation/JourneyLine3D";
@@ -18,10 +21,10 @@ import { Logo } from "@/components/ui/Logo";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
+import { DepthImageFrame } from "@/components/animations/DepthImageFrame";
 import { CurtainIntro } from "@/components/hero/CurtainIntro";
-import { HeroCharacterStage } from "@/components/hero/HeroCharacterStage";
+import { HeroAvatarStage } from "@/components/hero/HeroAvatarStage";
 import { HeroRoutingGraphLoader } from "@/components/hero/HeroRoutingGraphLoader";
-import { AboutVoiceIntro } from "@/components/about/AboutVoiceIntro";
 import { EducationSection } from "@/components/education/EducationSection";
 import { AchievementsShowcase } from "@/components/achievements/AchievementsShowcase";
 import { CertificationsSection } from "@/components/certifications/CertificationsSection";
@@ -34,10 +37,21 @@ import { useReducedMotionSafe } from "@/hooks/useReducedMotionSafe";
 import { aboutProfile, personalProfile } from "@/data/portfolio";
 import { EASE_EDITORIAL } from "@/lib/motion";
 
+const INTRO_CAPTIONS = [
+  "Hi, my name is Priyanka Yadav.",
+  "I'm a third-year Computer Science student and full-stack developer.",
+  "Welcome to my portfolio!",
+] as const;
+
 export function PortfolioPage() {
   const heroRef = useRef<HTMLElement>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const reduceMotion = useReducedMotionSafe();
+
   const [sentCount, setSentCount] = useState(0);
+  const [isSpeaking, setIsSpeaking] = useState(false);
+  const [muted, setMuted] = useState(false);
+  const [captionIdx, setCaptionIdx] = useState(0);
 
   // Signature scroll moment: connected Hero 3D scene glides, tilts, and scales smoothly into About
   const { scrollYProgress: heroScroll } = useScroll({
@@ -50,19 +64,114 @@ export function PortfolioPage() {
   const sceneScale = useTransform(heroScroll, [0, 1], [1, 0.9]);
   const sceneOpacity = useTransform(heroScroll, [0, 0.88, 1], [1, 0.92, 0.65]);
 
+  // Cleanup audio on unmount
+  useEffect(() => {
+    return () => {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current.src = "";
+        audioRef.current = null;
+      }
+    };
+  }, []);
+
+  const handleStartIntroAudio = useCallback(() => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+    }
+
+    const audio = new Audio("/audio/intro.mp3");
+    audio.preload = "auto";
+    audio.muted = false;
+    audioRef.current = audio;
+
+    audio.ontimeupdate = () => {
+      const dur = audio.duration || 8.0;
+      const pct = audio.currentTime / Math.max(0.1, dur);
+      if (pct < 0.3) setCaptionIdx(0);
+      else if (pct < 0.78) setCaptionIdx(1);
+      else setCaptionIdx(2);
+    };
+
+    audio.onplay = () => {
+      setMuted(false);
+      setIsSpeaking(true);
+      setCaptionIdx(0);
+    };
+
+    audio.onended = () => {
+      setIsSpeaking(false);
+    };
+
+    audio.onerror = () => {
+      setIsSpeaking(false);
+    };
+
+    void audio.play().catch(() => {
+      setIsSpeaking(false);
+    });
+  }, []);
+
+  const handleSkipIntro = useCallback(() => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+    }
+    setIsSpeaking(false);
+  }, []);
+
+  const handleToggleMute = useCallback(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    const next = !audio.muted;
+    audio.muted = next;
+    setMuted(next);
+  }, []);
+
   return (
     <>
       <a href="#main-content" className="skip-link">
         Skip to content
       </a>
 
-      <CurtainIntro />
+      <CurtainIntro
+        onStartIntroAudio={handleStartIntroAudio}
+        onSkipIntro={handleSkipIntro}
+      />
 
       <Navbar />
       <JourneyLine3D />
 
+      {/* Minimal mute icon + short live caption bar shown ONLY while intro.mp3 plays */}
+      <AnimatePresence>
+        {isSpeaking && (
+          <motion.div
+            className="intro-audio-bar"
+            role="region"
+            aria-label="Intro audio caption"
+            aria-live="polite"
+            initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduceMotion ? undefined : { opacity: 0, y: 12 }}
+            transition={{ duration: 0.24, ease: EASE_EDITORIAL }}
+          >
+            <button
+              type="button"
+              onClick={handleToggleMute}
+              className="intro-mute-btn"
+              aria-label={muted ? "Unmute intro audio" : "Mute intro audio"}
+              aria-pressed={muted}
+            >
+              {muted ? <VolumeX size={15} aria-hidden="true" /> : <Volume2 size={15} aria-hidden="true" />}
+            </button>
+            <span className="intro-caption-text">{INTRO_CAPTIONS[captionIdx]}</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       <main id="main-content" className="portfolio-main">
-        {/* 1. Home — Name, role, projects & resume immediately legible; Avatar + Three.js graph move in 3D on scroll */}
+        {/* 1. Home — Previous avatar seated with laptop + Three.js routing graph */}
         <section ref={heroRef} id="home" className="hero arch-hero hero-immersive hero-cinema">
           <div className="hero-cinema-spotlight" aria-hidden="true" />
           <div className="arch-hero-inner">
@@ -137,8 +246,8 @@ export function PortfolioPage() {
               <div className="hero-graph-layer">
                 <HeroRoutingGraphLoader />
               </div>
-              <div className="hero-avatar-layer hero-fullbody-layer">
-                <HeroCharacterStage />
+              <div className="hero-avatar-layer">
+                <HeroAvatarStage isSpeaking={isSpeaking && !muted} />
               </div>
             </motion.div>
           </div>
@@ -167,10 +276,29 @@ export function PortfolioPage() {
           </div>
         </section>
 
-        {/* 2. About — Seated Speaking Avatar + "Hear my intro" Voiceover + Real Portrait */}
+        {/* 2. About — Restored exactly from backup 505068e (large layered real photo) */}
         <section id="about" className="section arch-band-alt about-section about-exhibition">
-          <div className="about-exhibit-grid about-cinema-grid">
-            <AboutVoiceIntro />
+          <div className="about-exhibit-grid">
+            <div className="about-portrait-pedestal about-depth-stack">
+              <span className="portrait-depth-plate plate-rear" aria-hidden="true" />
+              <span className="portrait-depth-plate plate-mid" aria-hidden="true" />
+              <DepthImageFrame className="portrait-frame portrait-exhibit-frame" maxTilt={8}>
+                <div className="portrait-mat">
+                  <Image
+                    src={personalProfile.portraitPath}
+                    alt={personalProfile.fullName}
+                    width={672}
+                    height={605}
+                    loading="lazy"
+                    className="portrait-image"
+                  />
+                </div>
+              </DepthImageFrame>
+              <div className="portrait-caption-tag portrait-float-tag">
+                <MapPin size={12} aria-hidden="true" />
+                <span>{personalProfile.location}</span>
+              </div>
+            </div>
 
             <motion.div
               className="about-exhibit-copy about-glass-card"

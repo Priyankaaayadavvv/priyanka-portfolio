@@ -17009,3 +17009,63 @@ button, a {
     transform: none;
   }
 }
+
+/* Minimal floating mute icon + short live caption bar for /audio/intro.mp3 */
+.intro-audio-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  z-index: 220;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(560px, calc(100vw - 32px));
+  padding: 8px 14px 8px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-md);
+  color: var(--text-primary);
+}
+
+:root[data-theme="dark"] .intro-audio-bar {
+  background: rgba(30, 24, 56, 0.9);
+  border-color: rgba(140, 158, 255, 0.36);
+  color: #F5F1FF;
+}
+
+.intro-mute-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--border-subtle);
+  background: var(--accent-primary);
+  color: var(--accent-on-primary);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 150ms ease;
+}
+
+.intro-mute-btn:hover {
+  transform: scale(1.06);
+}
+
+.intro-caption-text {
+  font-size: 0.84rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+/* Subtle speaking rim on laptop avatar frame when intro.mp3 is playing */
+.cobalt-avatar-rig.is-speaking .cobalt-avatar-frame {
+  box-shadow: 0 28px 60px -16px rgba(20, 33, 61, 0.28), 0 0 0 5px var(--accent-soft);
+}
+
+:root[data-theme="dark"] .cobalt-avatar-rig.is-speaking .cobalt-avatar-frame {
+  box-shadow: 0 32px 72px -18px rgba(6, 3, 14, 0.86), 0 0 0 5px rgba(94, 234, 212, 0.26);
+}

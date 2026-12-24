@@ -8,21 +8,25 @@ import { personalProfile } from "@/data/portfolio";
 import { useReducedMotionSafe } from "@/hooks/useReducedMotionSafe";
 import { EASE_EDITORIAL } from "@/lib/motion";
 
-const SESSION_KEY = "portfolio-curtain-seen";
+type IntroPhase = "closed" | "parting" | "avatar" | "zoom" | "done";
 
-type IntroPhase = "idle" | "closed" | "parting" | "avatar" | "zoom" | "done";
+export interface CurtainIntroProps {
+  onStartIntroAudio: () => void;
+  onSkipIntro: () => void;
+}
 
 /**
- * Theatrical 3D Curtain Intro:
- * - Shows once per browser session (never blocks SSR or search crawlers).
- * - User clicks "Open my portfolio" (or presses Enter/Space) to part the pleated 3D curtains.
- * - Existing avatar appears with a frosted glass speech bubble using ONLY verified site facts.
- * - View zooms cleanly into the full portfolio — total duration under 3 seconds (~2.7s) after click.
- * - Includes "Skip intro", Escape key support, and respects prefers-reduced-motion.
+ * 3D Stage Curtain Intro:
+ * - Shows on every fresh page load (never hides behind sessionStorage).
+ * - Clicking "Open my portfolio" immediately triggers /audio/intro.mp3 directly
+ *   from the user gesture (no separate listen button needed).
+ * - Pressing "Skip intro" or Escape closes the curtain with zero audio playback.
+ * - Uses existing priyanka-dev-avatar.jpg (seated with her laptop).
+ * - Total visual transition under 3 seconds (~2.7s) after click.
  */
-export function CurtainIntro() {
+export function CurtainIntro({ onStartIntroAudio, onSkipIntro }: CurtainIntroProps) {
   const reduceMotion = useReducedMotionSafe();
-  const [phase, setPhase] = useState<IntroPhase>("idle");
+  const [phase, setPhase] = useState<IntroPhase>("closed");
   const timersRef = useRef<number[]>([]);
   const openBtnRef = useRef<HTMLButtonElement>(null);
 
@@ -31,33 +35,14 @@ export function CurtainIntro() {
     timersRef.current = [];
   }, []);
 
-  const finish = useCallback(() => {
+  const skipAll = useCallback(() => {
     clearTimers();
-    try {
-      sessionStorage.setItem(SESSION_KEY, "1");
-    } catch {
-      // Ignore storage failures in private browsing
-    }
+    onSkipIntro();
     setPhase("done");
-  }, [clearTimers]);
+  }, [clearTimers, onSkipIntro]);
 
-  // Show once per session; skip automatically on reduced-motion
   useEffect(() => {
-    if (reduceMotion) return;
-    try {
-      if (sessionStorage.getItem(SESSION_KEY) === "1") return;
-    } catch {
-      return;
-    }
-    const raf = requestAnimationFrame(() => {
-      setPhase("closed");
-    });
-    return () => cancelAnimationFrame(raf);
-  }, [reduceMotion]);
-
-  // Focus primary button and lock scroll only while overlay is visible
-  useEffect(() => {
-    if (phase === "idle" || phase === "done") return;
+    if (phase === "done") return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
@@ -68,7 +53,7 @@ export function CurtainIntro() {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
-        finish();
+        skipAll();
       }
     };
     window.addEventListener("keydown", onKey);
@@ -77,26 +62,32 @@ export function CurtainIntro() {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKey);
     };
-  }, [phase, finish]);
+  }, [phase, skipAll]);
 
   useEffect(() => clearTimers, [clearTimers]);
 
   function handleOpen() {
     if (phase !== "closed") return;
+    // Direct user gesture triggers /audio/intro.mp3 immediately
+    onStartIntroAudio();
+
+    if (reduceMotion) {
+      clearTimers();
+      setPhase("done");
+      return;
+    }
+
     setPhase("parting");
-    // Total sequence after click: 2700ms (< 3 seconds)
     timersRef.current.push(
       window.setTimeout(() => setPhase("avatar"), 650),
       window.setTimeout(() => setPhase("zoom"), 2150),
-      window.setTimeout(() => finish(), 2700)
+      window.setTimeout(() => setPhase("done"), 2700)
     );
   }
 
-  const visible = phase !== "idle" && phase !== "done";
-
   return (
     <AnimatePresence>
-      {visible && (
+      {phase !== "done" && (
         <motion.div
           className={`curtain-overlay phase-${phase}`}
           role="dialog"
@@ -132,7 +123,7 @@ export function CurtainIntro() {
             </motion.div>
           </div>
 
-          {/* Center Controls (Closed State) */}
+          {/* Closed State Primary CTA */}
           <AnimatePresence>
             {phase === "closed" && (
               <motion.div
@@ -157,7 +148,7 @@ export function CurtainIntro() {
             )}
           </AnimatePresence>
 
-          {/* Avatar Reveal + Frosted Glass Speech Bubble */}
+          {/* Avatar Reveal (seated with laptop) + Short Intro Speech Bubble */}
           <AnimatePresence>
             {(phase === "avatar" || phase === "zoom") && (
               <motion.div
@@ -174,7 +165,7 @@ export function CurtainIntro() {
                 <div className="curtain-avatar-frame">
                   <Image
                     src="/images/avatar/priyanka-dev-avatar.jpg"
-                    alt="3D illustration of Priyanka Yadav"
+                    alt="3D illustration of Priyanka Yadav seated with her laptop"
                     width={512}
                     height={512}
                     priority
@@ -189,18 +180,17 @@ export function CurtainIntro() {
                   transition={{ duration: 0.35, delay: 0.14, ease: EASE_EDITORIAL }}
                 >
                   <p>
-                    Hi, I&apos;m <strong>Priyanka Yadav</strong> — third-year CSE student &amp;
-                    full-stack developer in {personalProfile.location}.
+                    Hi, my name is <strong>Priyanka Yadav</strong>. Welcome to my portfolio!
                   </p>
                 </motion.div>
               </motion.div>
             )}
           </AnimatePresence>
 
-          {/* Always-visible Skip button */}
+          {/* Always-visible Skip button (no audio plays if clicked) */}
           <button
             type="button"
-            onClick={finish}
+            onClick={skipAll}
             className="curtain-skip-btn"
           >
             <span>Skip intro</span>
