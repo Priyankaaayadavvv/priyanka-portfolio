@@ -48,7 +48,7 @@ export function MessageMeSection({
   const [feedback, setFeedback] = useState("");
   const [sentPreview, setSentPreview] = useState<{ name: string; message: string } | null>(null);
 
-  const accessKey = process.env.WEB3FORMS_ACCESS_KEY?.trim() ?? "";
+  const accessKey = process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY?.trim() ?? "";
 
   function validate(): FieldErrors {
     const next: FieldErrors = {};
