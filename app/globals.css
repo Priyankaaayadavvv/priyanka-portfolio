@@ -18147,3 +18147,697 @@ button, a {
     transition: none !important;
   }
 }
+
+/* ==========================================================================
+   SQUARE POLAROID HOLOGRAPHIC ID + LAPTOP PORTAL + 3D POP-UP BOOK
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Larger Lanyard ID Card + Square Polaroid Photo + Holographic Foil Sheen
+   -------------------------------------------------------------------------- */
+.about-lanyard-grid {
+  grid-template-columns: minmax(310px, 376px) minmax(0, 1fr);
+}
+
+.lanyard-scene {
+  min-height: 610px;
+}
+
+.lanyard-card-perspective {
+  width: 326px;
+  height: 526px;
+  perspective: 1200px;
+}
+
+.lanyard-tilt-shell {
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.lanyard-face {
+  padding: 18px 18px 16px;
+  border: 1.5px solid rgba(20, 33, 61, 0.14);
+  box-shadow:
+    0 26px 52px -20px rgba(20, 33, 61, 0.28),
+    0 6px 16px rgba(20, 33, 61, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  transition: box-shadow 220ms ease, border-color 220ms ease;
+}
+
+.lanyard-card-perspective.is-tilting .lanyard-face {
+  border-color: rgba(35, 71, 197, 0.38);
+  box-shadow:
+    0 32px 62px -18px rgba(35, 71, 197, 0.26),
+    0 10px 22px rgba(20, 33, 61, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+:root[data-theme="dark"] .lanyard-face {
+  border-color: rgba(140, 158, 255, 0.34);
+  box-shadow:
+    0 28px 60px -18px rgba(4, 2, 12, 0.78),
+    0 6px 18px rgba(0, 0, 0, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+:root[data-theme="dark"] .lanyard-card-perspective.is-tilting .lanyard-face {
+  border-color: rgba(94, 234, 212, 0.52);
+  box-shadow:
+    0 34px 66px -18px rgba(94, 234, 212, 0.18),
+    0 10px 24px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+/* Holographic sheen sits strictly at z-index: 1 behind the opaque polaroid photo mat */
+.lanyard-holo-layer,
+.lanyard-foil-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0.48;
+  transition: opacity 220ms ease;
+}
+
+.lanyard-card-perspective.is-tilting .lanyard-holo-layer,
+.lanyard-card-perspective.is-tilting .lanyard-foil-layer {
+  opacity: 0.92;
+}
+
+:root[data-theme="dark"] .lanyard-holo-layer,
+:root[data-theme="dark"] .lanyard-foil-layer {
+  opacity: 0.32;
+}
+
+:root[data-theme="dark"] .lanyard-card-perspective.is-tilting .lanyard-holo-layer,
+:root[data-theme="dark"] .lanyard-card-perspective.is-tilting .lanyard-foil-layer {
+  opacity: 0.68;
+}
+
+.lanyard-slot,
+.lanyard-top-band,
+.lanyard-polaroid-frame,
+.lanyard-id-copy,
+.lanyard-back-head,
+.lanyard-links-list,
+.lanyard-flip-btn {
+  position: relative;
+  z-index: 3;
+}
+
+.lanyard-holo-chip {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: linear-gradient(120deg, #E8EEF9 0%, #D9F5EE 48%, #F8E1EC 100%);
+  color: #14213D;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  border: 1px solid rgba(20, 33, 61, 0.12);
+}
+
+:root[data-theme="dark"] .lanyard-holo-chip {
+  background: linear-gradient(120deg, #8C9EFF 0%, #5EEAD4 52%, #FF9EBB 100%);
+  color: #130F24;
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+/* Square polaroid-style photo frame: zero cropping, zero stretching, zero washout */
+.lanyard-polaroid-frame {
+  width: 100%;
+  padding: 8px 8px 16px;
+  border-radius: 5px;
+  background: #FFFDFB;
+  border: 1px solid rgba(20, 33, 61, 0.11);
+  box-shadow:
+    0 10px 22px -12px rgba(20, 33, 61, 0.24),
+    0 2px 6px rgba(20, 33, 61, 0.06);
+}
+
+:root[data-theme="dark"] .lanyard-polaroid-frame {
+  background: #F6F3EC;
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow: 0 12px 26px -12px rgba(4, 2, 12, 0.56);
+}
+
+.lanyard-photo-well {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 3px;
+  background: #EFECE6;
+  border: 1px solid rgba(20, 33, 61, 0.09);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.lanyard-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  display: block;
+}
+
+.lanyard-id-copy strong {
+  font-size: 1.22rem;
+}
+
+.lanyard-id-copy > span {
+  font-size: 0.82rem;
+}
+
+/* --------------------------------------------------------------------------
+   2. Laptop Portal Trigger & Smooth Zoom Overlay
+   -------------------------------------------------------------------------- */
+.hero-polaroid-card.is-portal-trigger {
+  cursor: pointer;
+}
+
+.hero-polaroid-card.is-portal-trigger:focus-visible {
+  outline: 3px solid var(--accent-primary);
+  outline-offset: 6px;
+}
+
+.portal-hover-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%) translateY(6px);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(20, 33, 61, 0.86);
+  color: #FFFFFF;
+  font-family: var(--font-sans), sans-serif;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: 0 8px 18px rgba(20, 33, 61, 0.28);
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+
+:root[data-theme="dark"] .portal-hover-hint {
+  background: rgba(19, 15, 36, 0.9);
+  color: #F5F1FF;
+  border: 1px solid rgba(94, 234, 212, 0.45);
+}
+
+.hero-polaroid-card.is-portal-trigger:hover .portal-hover-hint,
+.hero-polaroid-card.is-portal-trigger:focus-visible .portal-hover-hint {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.laptop-portal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 240;
+  display: grid;
+  place-items: center;
+  background: #F3F5F4;
+  pointer-events: none;
+  overflow: hidden;
+  will-change: opacity;
+}
+
+:root[data-theme="dark"] .laptop-portal-backdrop {
+  background: #130F24;
+}
+
+.laptop-portal-frame {
+  position: relative;
+  width: min(520px, 78vw);
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  box-shadow: 0 32px 80px rgba(20, 33, 61, 0.34);
+  border: 2px solid var(--accent-primary);
+  will-change: transform, opacity;
+}
+
+.laptop-portal-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 58%;
+  display: block;
+}
+
+.laptop-portal-aperture {
+  position: absolute;
+  left: 26%;
+  right: 26%;
+  top: 46%;
+  bottom: 24%;
+  border-radius: 10px;
+  border: 2px solid rgba(255, 255, 255, 0.72);
+  background: radial-gradient(circle at center, rgba(243, 245, 244, 0.25), rgba(35, 71, 197, 0.16));
+  box-shadow: 0 0 36px rgba(35, 71, 197, 0.38);
+}
+
+:root[data-theme="dark"] .laptop-portal-aperture {
+  border-color: rgba(94, 234, 212, 0.75);
+  background: radial-gradient(circle at center, rgba(19, 15, 36, 0.2), rgba(140, 158, 255, 0.24));
+  box-shadow: 0 0 42px rgba(94, 234, 212, 0.34);
+}
+
+/* --------------------------------------------------------------------------
+   3. Achievements: 3D Pop-Up Book Reveal Spread
+   -------------------------------------------------------------------------- */
+.shelf-trophy-plaque.is-book-open {
+  outline: 2.5px solid var(--accent-primary);
+  outline-offset: 4px;
+}
+
+:root[data-theme="dark"] .shelf-trophy-plaque.is-book-open {
+  outline-color: #5EEAD4;
+}
+
+.popup-book-stage {
+  margin: 28px auto 38px;
+  perspective: 1600px;
+  max-width: 1040px;
+}
+
+.popup-book-shell {
+  position: relative;
+  padding: 20px 18px 22px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #273759 0%, #1B2846 100%);
+  box-shadow:
+    0 32px 64px -22px rgba(20, 33, 61, 0.38),
+    0 10px 22px rgba(20, 33, 61, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+:root[data-theme="dark"] .popup-book-shell {
+  background: linear-gradient(135deg, #2B2150 0%, #181230 100%);
+  border-color: rgba(140, 158, 255, 0.3);
+  box-shadow:
+    0 36px 72px -20px rgba(4, 2, 12, 0.8),
+    0 10px 24px rgba(0, 0, 0, 0.42);
+}
+
+.popup-book-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(20, 33, 61, 0.72);
+  color: #FFFFFF;
+  font-family: var(--font-sans), sans-serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 160ms ease, background-color 160ms ease;
+}
+
+.popup-book-close:hover {
+  transform: translateY(-1px);
+  background: rgba(35, 71, 197, 0.9);
+}
+
+.popup-book-spread {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 18px minmax(0, 1.08fr);
+  border-radius: 10px;
+  overflow: visible;
+  perspective: 1500px;
+  background: #FAF7F0;
+  box-shadow: inset 0 2px 6px rgba(20, 33, 61, 0.14);
+}
+
+:root[data-theme="dark"] .popup-book-spread {
+  background: #231C40;
+  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.4);
+}
+
+.popup-page {
+  padding: 28px 26px;
+  transform-style: preserve-3d;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.popup-page-left {
+  transform-origin: right center;
+  border-radius: 10px 0 0 10px;
+  background: linear-gradient(90deg, #FFFDF8 0%, #F7F3E9 92%, #EAE2D1 100%);
+  color: #14213D;
+}
+
+:root[data-theme="dark"] .popup-page-left {
+  background: linear-gradient(90deg, #251E44 0%, #1F183B 92%, #17112E 100%);
+  color: #F5F1FF;
+}
+
+.popup-page-right {
+  transform-origin: left center;
+  border-radius: 0 10px 10px 0;
+  background: linear-gradient(90deg, #EAE2D1 0%, #F7F3E9 9%, #FFFDF8 100%);
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 38px;
+}
+
+:root[data-theme="dark"] .popup-page-right {
+  background: linear-gradient(90deg, #17112E 0%, #1F183B 9%, #251E44 100%);
+}
+
+.popup-spine-crease {
+  background: linear-gradient(
+    90deg,
+    rgba(20, 33, 61, 0.24) 0%,
+    rgba(20, 33, 61, 0.06) 45%,
+    rgba(255, 255, 255, 0.42) 50%,
+    rgba(20, 33, 61, 0.08) 56%,
+    rgba(20, 33, 61, 0.24) 100%
+  );
+}
+
+:root[data-theme="dark"] .popup-spine-crease {
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.45) 0%,
+    rgba(0, 0, 0, 0.14) 48%,
+    rgba(140, 158, 255, 0.2) 52%,
+    rgba(0, 0, 0, 0.45) 100%
+  );
+}
+
+.popup-badges-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.popup-loc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #475569;
+}
+
+:root[data-theme="dark"] .popup-loc-chip {
+  color: #C7D0FF;
+}
+
+.popup-page-left h3 {
+  margin: 0;
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(1.3rem, 2vw, 1.65rem);
+  line-height: 1.2;
+}
+
+.popup-subtitle {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: #334155;
+}
+
+:root[data-theme="dark"] .popup-subtitle {
+  color: #DCD6F7;
+}
+
+.popup-body-copy {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: #1F2D4D;
+}
+
+:root[data-theme="dark"] .popup-body-copy {
+  color: #ECE7FF;
+}
+
+.popup-problem-block {
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: rgba(35, 71, 197, 0.06);
+  border-left: 3px solid var(--accent-primary);
+}
+
+:root[data-theme="dark"] .popup-problem-block {
+  background: rgba(140, 158, 255, 0.1);
+  border-left-color: #5EEAD4;
+}
+
+.popup-mini-label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent-primary);
+}
+
+:root[data-theme="dark"] .popup-mini-label {
+  color: #5EEAD4;
+}
+
+.popup-problem-block p {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: #334155;
+}
+
+:root[data-theme="dark"] .popup-problem-block p {
+  color: #DDD8F4;
+}
+
+.popup-actions-row {
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+.popup-modal-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--accent-primary);
+  color: var(--accent-on-primary);
+  font-family: var(--font-sans), sans-serif;
+  font-size: 0.83rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 160ms ease, filter 160ms ease;
+}
+
+.popup-modal-btn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+}
+
+/* Standing 3D pop-up cutout card rising from the right page */
+.popup-cutout-stage {
+  position: relative;
+  width: 100%;
+  perspective: 1100px;
+  padding: 4px 6px 12px;
+}
+
+.popup-cutout-shadow {
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: 4px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(20, 33, 61, 0.28), transparent 72%);
+  pointer-events: none;
+}
+
+.popup-standup-card {
+  position: relative;
+  margin: 0;
+  padding: 9px 9px 12px;
+  border-radius: 6px;
+  background: #FFFDFB;
+  border: 1px solid rgba(20, 33, 61, 0.14);
+  box-shadow:
+    0 20px 36px -16px rgba(20, 33, 61, 0.34),
+    0 4px 10px rgba(20, 33, 61, 0.1);
+  transform-origin: bottom center;
+  will-change: transform, opacity;
+}
+
+:root[data-theme="dark"] .popup-standup-card {
+  background: #F6F3EC;
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+.popup-photo-well {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 3px;
+  background: #EAE6DE;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.popup-photo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.popup-photo-caption {
+  margin-top: 8px;
+  font-size: 0.77rem;
+  line-height: 1.38;
+  color: #2A354E;
+  text-align: center;
+  font-weight: 500;
+}
+
+.popup-thumb-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.popup-thumb-btn {
+  width: 52px;
+  height: 40px;
+  padding: 2px;
+  border-radius: 5px;
+  border: 2px solid transparent;
+  background: #FFFDFB;
+  cursor: pointer;
+  overflow: hidden;
+  opacity: 0.72;
+  transition: opacity 150ms ease, transform 150ms ease, border-color 150ms ease;
+}
+
+.popup-thumb-btn:hover {
+  opacity: 1;
+  transform: translateY(-2px);
+}
+
+.popup-thumb-btn.is-active {
+  opacity: 1;
+  border-color: var(--accent-primary);
+  box-shadow: 0 4px 10px rgba(35, 71, 197, 0.25);
+}
+
+:root[data-theme="dark"] .popup-thumb-btn.is-active {
+  border-color: #5EEAD4;
+}
+
+.popup-thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 3px;
+  display: block;
+}
+
+/* --------------------------------------------------------------------------
+   Responsive & Reduced-Motion Safety
+   -------------------------------------------------------------------------- */
+@media (max-width: 960px) {
+  .about-lanyard-grid {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+
+  .lanyard-scene {
+    min-height: 590px;
+  }
+}
+
+@media (max-width: 820px) {
+  .popup-book-spread {
+    grid-template-columns: 1fr;
+  }
+
+  .popup-spine-crease {
+    height: 10px;
+    background: linear-gradient(
+      180deg,
+      rgba(20, 33, 61, 0.22) 0%,
+      rgba(255, 255, 255, 0.35) 50%,
+      rgba(20, 33, 61, 0.22) 100%
+    );
+  }
+
+  .popup-page-left {
+    border-radius: 10px 10px 0 0;
+  }
+
+  .popup-page-right {
+    border-radius: 0 0 10px 10px;
+    padding-top: 24px;
+  }
+
+  .popup-page {
+    padding: 22px 18px;
+  }
+
+  .popup-book-shell {
+    padding: 16px 12px 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  .lanyard-card-perspective {
+    width: min(312px, calc(100vw - 40px));
+    height: 510px;
+  }
+
+  .lanyard-scene {
+    min-height: 575px;
+  }
+
+  .portal-hover-hint {
+    opacity: 0.92;
+    transform: translateX(-50%) translateY(0);
+    font-size: 0.7rem;
+    padding: 5px 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lanyard-holo-layer,
+  .lanyard-foil-layer,
+  .laptop-portal-backdrop {
+    display: none !important;
+  }
+
+  .lanyard-tilt-shell,
+  .popup-page,
+  .popup-standup-card {
+    transform: none !important;
+    transition: none !important;
+  }
+}

@@ -1,8 +1,9 @@
 "use client";
 
-import { useRef, type MouseEvent } from "react";
+import { useRef, type KeyboardEvent, type MouseEvent } from "react";
 import Image from "next/image";
 import { motion, useMotionTemplate, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { ArrowUpRight } from "lucide-react";
 import { useReducedMotionSafe } from "@/hooks/useReducedMotionSafe";
 import { EASE_EDITORIAL } from "@/lib/motion";
 
@@ -10,10 +11,15 @@ import { EASE_EDITORIAL } from "@/lib/motion";
  * Calm, tactile centerpiece for the existing laptop avatar
  * (public/images/avatar/priyanka-dev-avatar.jpg — unaltered).
  * Features layered backplate depth, pointer-tracked 3D tilt, gentle float,
- * soft glare sheen, and a clean taped polaroid scrapbook corner accent.
+ * soft glare sheen, taped polaroid frame, and click-to-enter Laptop Portal into Projects.
  */
-export function HeroAvatarStage() {
+export function HeroAvatarStage({
+  onEnterPortal,
+}: {
+  onEnterPortal?: (originEl: HTMLElement | null) => void;
+}) {
   const stageRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotionSafe();
 
   const px = useMotionValue(0.5);
@@ -43,6 +49,17 @@ export function HeroAvatarStage() {
     py.set(0.5);
   }
 
+  function triggerPortal() {
+    onEnterPortal?.(cardRef.current);
+  }
+
+  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      triggerPortal();
+    }
+  }
+
   return (
     <motion.div
       ref={stageRef}
@@ -54,21 +71,29 @@ export function HeroAvatarStage() {
       transition={{ duration: 0.55, ease: EASE_EDITORIAL }}
       style={{ transformPerspective: 1200 }}
     >
-      {/* Single clean offset backplate (no competing orbiting rings/graph) */}
+      {/* Single clean offset backplate */}
       <motion.div
         aria-hidden="true"
         className="cobalt-avatar-backplate"
         style={reduceMotion ? undefined : { x: backX, y: backY }}
       />
 
-      {/* Pointer-tilted floating polaroid avatar frame */}
+      {/* Pointer-tilted floating polaroid avatar frame (clickable Laptop Portal) */}
       <motion.div
         className="cobalt-avatar-rig"
         style={reduceMotion ? undefined : { rotateX, rotateY, transformStyle: "preserve-3d" }}
         animate={reduceMotion ? undefined : { y: [0, -7, 0] }}
         transition={reduceMotion ? undefined : { duration: 5.8, repeat: Infinity, ease: "easeInOut" }}
       >
-        <div className="hero-polaroid-card">
+        <div
+          ref={cardRef}
+          role="button"
+          tabIndex={0}
+          onClick={triggerPortal}
+          onKeyDown={handleKeyDown}
+          aria-label="Zoom through laptop screen to Projects"
+          className="hero-polaroid-card is-portal-trigger"
+        >
           <span className="tape-strip tape-top-l" aria-hidden="true" />
           <span className="tape-strip tape-top-r" aria-hidden="true" />
           <div className="cobalt-avatar-inner">
@@ -87,6 +112,9 @@ export function HeroAvatarStage() {
                 style={{ background: glare }}
               />
             )}
+            <span className="portal-hover-hint" aria-hidden="true">
+              Enter Projects <ArrowUpRight size={13} />
+            </span>
           </div>
           <span className="polaroid-caption-line" aria-hidden="true">
             Priyanka · Mumbai

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState, type MouseEvent } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import {
   ArrowDown,
@@ -20,6 +20,7 @@ import { Badge } from "@/components/ui/Badge";
 import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
 import { CurtainIntro } from "@/components/hero/CurtainIntro";
 import { HeroAvatarStage } from "@/components/hero/HeroAvatarStage";
+import { LaptopPortalOverlay, type PortalOrigin } from "@/components/hero/LaptopPortalOverlay";
 import { LanyardIdCard } from "@/components/about/LanyardIdCard";
 import { EducationSection } from "@/components/education/EducationSection";
 import { AchievementsShowcase } from "@/components/achievements/AchievementsShowcase";
@@ -35,8 +36,61 @@ import { EASE_EDITORIAL } from "@/lib/motion";
 
 export function PortfolioPage() {
   const heroRef = useRef<HTMLElement>(null);
+  const avatarWrapRef = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotionSafe();
   const [sentCount, setSentCount] = useState(0);
+  const [portalActive, setPortalActive] = useState(false);
+  const [portalOrigin, setPortalOrigin] = useState<PortalOrigin | null>(null);
+
+  const launchLaptopPortal = useCallback(
+    (originEl?: HTMLElement | null) => {
+      if (portalActive) return;
+      const targetEl =
+        originEl ??
+        avatarWrapRef.current?.querySelector<HTMLElement>(".hero-polaroid-card") ??
+        avatarWrapRef.current;
+
+      if (reduceMotion) {
+        document.getElementById("projects")?.scrollIntoView({ behavior: "auto", block: "start" });
+        return;
+      }
+
+      if (targetEl) {
+        const rect = targetEl.getBoundingClientRect();
+        setPortalOrigin({
+          left: rect.left,
+          top: rect.top,
+          width: rect.width,
+          height: rect.height,
+        });
+      } else {
+        setPortalOrigin(null);
+      }
+      setPortalActive(true);
+    },
+    [portalActive, reduceMotion]
+  );
+
+  const handlePortalArrive = useCallback(() => {
+    const el = document.getElementById("projects");
+    if (el) {
+      el.scrollIntoView({ behavior: "auto", block: "start" });
+    } else {
+      window.location.hash = "projects";
+    }
+  }, []);
+
+  const handlePortalComplete = useCallback(() => {
+    setPortalActive(false);
+  }, []);
+
+  function handleExploreProjectsClick(event: MouseEvent<HTMLButtonElement | HTMLAnchorElement>) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+      return;
+    }
+    event.preventDefault();
+    launchLaptopPortal();
+  }
 
   // Subtle single focal transition from Hero laptop avatar toward About
   const { scrollYProgress: heroScroll } = useScroll({
@@ -54,6 +108,12 @@ export function PortfolioPage() {
       </a>
 
       <CurtainIntro />
+      <LaptopPortalOverlay
+        active={portalActive}
+        origin={portalOrigin}
+        onArrive={handlePortalArrive}
+        onComplete={handlePortalComplete}
+      />
       <Navbar />
       <ThemePullCord />
 
@@ -86,6 +146,7 @@ export function PortfolioPage() {
                   variant="primary"
                   size="lg"
                   href="#projects"
+                  onClick={handleExploreProjectsClick}
                   rightIcon={<ArrowDown size={16} />}
                 >
                   Explore Projects
@@ -111,6 +172,7 @@ export function PortfolioPage() {
             </div>
 
             <motion.div
+              ref={avatarWrapRef}
               className="hero-clean-focal"
               style={
                 reduceMotion
@@ -118,7 +180,7 @@ export function PortfolioPage() {
                   : { y: sceneY, rotateY: sceneRotateY, scale: sceneScale, transformPerspective: 1200 }
               }
             >
-              <HeroAvatarStage />
+              <HeroAvatarStage onEnterPortal={launchLaptopPortal} />
             </motion.div>
           </div>
 
