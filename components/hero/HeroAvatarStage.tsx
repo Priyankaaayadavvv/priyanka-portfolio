@@ -7,14 +7,12 @@ import { useReducedMotionSafe } from "@/hooks/useReducedMotionSafe";
 import { EASE_EDITORIAL } from "@/lib/motion";
 
 /**
- * Centerpiece 3D Avatar Stage:
- * Uses the exact existing /images/avatar/priyanka-dev-avatar.jpg image (unaltered).
- * Features layered 3D depth backplates, pointer-tracked tilt, gentle float,
- * specular sheen, and two tilted cobalt & amber 3D orbiting rings.
- * Designed to sit directly in front of the Three.js Dijkstra routing graph
- * as one connected 3D hero scene.
+ * Calm, tactile centerpiece for the existing laptop avatar
+ * (public/images/avatar/priyanka-dev-avatar.jpg — unaltered).
+ * Features layered backplate depth, pointer-tracked 3D tilt, gentle float,
+ * soft glare sheen, and a clean taped polaroid scrapbook corner accent.
  */
-export function HeroAvatarStage({ isSpeaking = false }: { isSpeaking?: boolean }) {
+export function HeroAvatarStage() {
   const stageRef = useRef<HTMLDivElement>(null);
   const reduceMotion = useReducedMotionSafe();
 
@@ -23,16 +21,14 @@ export function HeroAvatarStage({ isSpeaking = false }: { isSpeaking?: boolean }
   const sx = useSpring(px, { stiffness: 150, damping: 22, mass: 0.65 });
   const sy = useSpring(py, { stiffness: 150, damping: 22, mass: 0.65 });
 
-  const rotateX = useTransform(sy, [0, 1], [10, -10]);
-  const rotateY = useTransform(sx, [0, 1], [-12, 12]);
-  const backX = useTransform(sx, [0, 1], [18, -18]);
-  const backY = useTransform(sy, [0, 1], [14, -14]);
-  const bracketX = useTransform(sx, [0, 1], [-10, 10]);
-  const bracketY = useTransform(sy, [0, 1], [-8, 8]);
+  const rotateX = useTransform(sy, [0, 1], [8, -8]);
+  const rotateY = useTransform(sx, [0, 1], [-10, 10]);
+  const backX = useTransform(sx, [0, 1], [14, -14]);
+  const backY = useTransform(sy, [0, 1], [10, -10]);
 
-  const lx = useTransform(sx, [0, 1], ["8%", "92%"]);
-  const ly = useTransform(sy, [0, 1], ["8%", "92%"]);
-  const glare = useMotionTemplate`radial-gradient(280px circle at ${lx} ${ly}, rgba(255,255,255,0.28), transparent 62%)`;
+  const lx = useTransform(sx, [0, 1], ["10%", "90%"]);
+  const ly = useTransform(sy, [0, 1], ["10%", "90%"]);
+  const glare = useMotionTemplate`radial-gradient(280px circle at ${lx} ${ly}, rgba(255,255,255,0.22), transparent 64%)`;
 
   function handleMove(event: MouseEvent<HTMLDivElement>) {
     if (reduceMotion || !stageRef.current) return;
@@ -52,51 +48,33 @@ export function HeroAvatarStage({ isSpeaking = false }: { isSpeaking?: boolean }
       ref={stageRef}
       onMouseMove={handleMove}
       onMouseLeave={handleLeave}
-      className="cobalt-avatar-stage"
-      initial={reduceMotion ? false : { opacity: 0.92, scale: 0.92, rotateY: -10 }}
-      animate={{ opacity: 1, scale: 1, rotateY: 0 }}
-      transition={{ duration: 0.65, ease: EASE_EDITORIAL }}
+      className="cobalt-avatar-stage is-focal-polaroid"
+      initial={reduceMotion ? false : { opacity: 0.94, scale: 0.94 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.55, ease: EASE_EDITORIAL }}
       style={{ transformPerspective: 1200 }}
     >
-      {/* Dual 3D tilted orbiting rings weaving around the avatar */}
-      <div className="cobalt-orbit-ring ring-outer" aria-hidden="true">
-        <span className="orbit-bead bead-cobalt" />
-      </div>
-      <div className="cobalt-orbit-ring ring-inner" aria-hidden="true">
-        <span className="orbit-bead bead-amber" />
-      </div>
-
-      {/* Offset architectural depth slab */}
+      {/* Single clean offset backplate (no competing orbiting rings/graph) */}
       <motion.div
         aria-hidden="true"
         className="cobalt-avatar-backplate"
         style={reduceMotion ? undefined : { x: backX, y: backY }}
       />
 
-      {/* Pointer-tilted floating 3D avatar frame (gentle speaking motion when intro.mp3 plays) */}
+      {/* Pointer-tilted floating polaroid avatar frame */}
       <motion.div
-        className={`cobalt-avatar-rig ${isSpeaking ? "is-speaking" : ""}`}
+        className="cobalt-avatar-rig"
         style={reduceMotion ? undefined : { rotateX, rotateY, transformStyle: "preserve-3d" }}
-        animate={
-          reduceMotion
-            ? undefined
-            : isSpeaking
-              ? { y: [0, -7, -2, -8, 0], rotateZ: [0, 0.9, -0.7, 0.6, 0] }
-              : { y: [0, -9, 0], rotateZ: 0 }
-        }
-        transition={
-          reduceMotion
-            ? undefined
-            : isSpeaking
-              ? { duration: 1.9, repeat: Infinity, ease: "easeInOut" }
-              : { duration: 5.4, repeat: Infinity, ease: "easeInOut" }
-        }
+        animate={reduceMotion ? undefined : { y: [0, -7, 0] }}
+        transition={reduceMotion ? undefined : { duration: 5.8, repeat: Infinity, ease: "easeInOut" }}
       >
-        <div className="cobalt-avatar-frame">
+        <div className="hero-polaroid-card">
+          <span className="tape-strip tape-top-l" aria-hidden="true" />
+          <span className="tape-strip tape-top-r" aria-hidden="true" />
           <div className="cobalt-avatar-inner">
             <Image
               src="/images/avatar/priyanka-dev-avatar.jpg"
-              alt="3D illustration of Priyanka Yadav as a software developer seated at a laptop"
+              alt="3D illustration of Priyanka Yadav seated with her laptop"
               width={1024}
               height={1024}
               priority
@@ -110,22 +88,12 @@ export function HeroAvatarStage({ isSpeaking = false }: { isSpeaking?: boolean }
               />
             )}
           </div>
+          <span className="polaroid-caption-line" aria-hidden="true">
+            Priyanka · Mumbai
+          </span>
         </div>
-
-        {/* Recessed architectural corner ticks floating forward in Z */}
-        <motion.span
-          aria-hidden="true"
-          className="avatar-corner corner-tl"
-          style={reduceMotion ? undefined : { x: bracketX, y: bracketY, transform: "translateZ(28px)" }}
-        />
-        <motion.span
-          aria-hidden="true"
-          className="avatar-corner corner-br"
-          style={reduceMotion ? undefined : { x: bracketX, y: bracketY, transform: "translateZ(28px)" }}
-        />
       </motion.div>
 
-      {/* Crisp grounded floor contact shadow */}
       <div className="cobalt-avatar-shadow" aria-hidden="true" />
     </motion.div>
   );

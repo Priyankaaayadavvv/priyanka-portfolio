@@ -1,8 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import Image from "next/image";
-import { AnimatePresence, motion, useScroll, useTransform } from "framer-motion";
+import { useRef, useState } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
 import {
   ArrowDown,
   ArrowUpRight,
@@ -11,20 +10,17 @@ import {
   Mail,
   MapPin,
   Phone,
-  Volume2,
-  VolumeX,
 } from "lucide-react";
 import { Navbar } from "@/components/navigation/Navbar";
-import { JourneyLine3D } from "@/components/navigation/JourneyLine3D";
+import { ThemePullCord } from "@/components/ui/ThemePullCord";
 import { StageSectionFrame } from "@/components/animations/StageSectionFrame";
 import { Logo } from "@/components/ui/Logo";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
-import { DepthImageFrame } from "@/components/animations/DepthImageFrame";
 import { CurtainIntro } from "@/components/hero/CurtainIntro";
 import { HeroAvatarStage } from "@/components/hero/HeroAvatarStage";
-import { HeroRoutingGraphLoader } from "@/components/hero/HeroRoutingGraphLoader";
+import { LanyardIdCard } from "@/components/about/LanyardIdCard";
 import { EducationSection } from "@/components/education/EducationSection";
 import { AchievementsShowcase } from "@/components/achievements/AchievementsShowcase";
 import { CertificationsSection } from "@/components/certifications/CertificationsSection";
@@ -37,97 +33,19 @@ import { useReducedMotionSafe } from "@/hooks/useReducedMotionSafe";
 import { aboutProfile, personalProfile } from "@/data/portfolio";
 import { EASE_EDITORIAL } from "@/lib/motion";
 
-const INTRO_CAPTIONS = [
-  "Hi, my name is Priyanka Yadav.",
-  "I'm a third-year Computer Science student and full-stack developer.",
-  "Welcome to my portfolio!",
-] as const;
-
 export function PortfolioPage() {
   const heroRef = useRef<HTMLElement>(null);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
   const reduceMotion = useReducedMotionSafe();
-
   const [sentCount, setSentCount] = useState(0);
-  const [isSpeaking, setIsSpeaking] = useState(false);
-  const [muted, setMuted] = useState(false);
-  const [captionIdx, setCaptionIdx] = useState(0);
 
-  // Signature scroll moment: connected Hero 3D scene glides, tilts, and scales smoothly into About
+  // Subtle single focal transition from Hero laptop avatar toward About
   const { scrollYProgress: heroScroll } = useScroll({
     target: heroRef,
     offset: ["start start", "end start"],
   });
-  const sceneY = useTransform(heroScroll, [0, 1], [0, 96]);
-  const sceneRotateY = useTransform(heroScroll, [0, 1], [0, -14]);
-  const sceneRotateX = useTransform(heroScroll, [0, 1], [0, 10]);
-  const sceneScale = useTransform(heroScroll, [0, 1], [1, 0.9]);
-  const sceneOpacity = useTransform(heroScroll, [0, 0.88, 1], [1, 0.92, 0.65]);
-
-  // Cleanup audio on unmount
-  useEffect(() => {
-    return () => {
-      if (audioRef.current) {
-        audioRef.current.pause();
-        audioRef.current.src = "";
-        audioRef.current = null;
-      }
-    };
-  }, []);
-
-  const handleStartIntroAudio = useCallback(() => {
-    if (audioRef.current) {
-      audioRef.current.pause();
-      audioRef.current.currentTime = 0;
-    }
-
-    const audio = new Audio("/audio/intro.mp3");
-    audio.preload = "auto";
-    audio.muted = false;
-    audioRef.current = audio;
-
-    audio.ontimeupdate = () => {
-      const dur = audio.duration || 8.0;
-      const pct = audio.currentTime / Math.max(0.1, dur);
-      if (pct < 0.3) setCaptionIdx(0);
-      else if (pct < 0.78) setCaptionIdx(1);
-      else setCaptionIdx(2);
-    };
-
-    audio.onplay = () => {
-      setMuted(false);
-      setIsSpeaking(true);
-      setCaptionIdx(0);
-    };
-
-    audio.onended = () => {
-      setIsSpeaking(false);
-    };
-
-    audio.onerror = () => {
-      setIsSpeaking(false);
-    };
-
-    void audio.play().catch(() => {
-      setIsSpeaking(false);
-    });
-  }, []);
-
-  const handleSkipIntro = useCallback(() => {
-    if (audioRef.current) {
-      audioRef.current.pause();
-      audioRef.current.currentTime = 0;
-    }
-    setIsSpeaking(false);
-  }, []);
-
-  const handleToggleMute = useCallback(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    const next = !audio.muted;
-    audio.muted = next;
-    setMuted(next);
-  }, []);
+  const sceneY = useTransform(heroScroll, [0, 1], [0, 64]);
+  const sceneRotateY = useTransform(heroScroll, [0, 1], [0, -8]);
+  const sceneScale = useTransform(heroScroll, [0, 1], [1, 0.94]);
 
   return (
     <>
@@ -135,45 +53,13 @@ export function PortfolioPage() {
         Skip to content
       </a>
 
-      <CurtainIntro
-        onStartIntroAudio={handleStartIntroAudio}
-        onSkipIntro={handleSkipIntro}
-      />
-
+      <CurtainIntro />
       <Navbar />
-      <JourneyLine3D />
-
-      {/* Minimal mute icon + short live caption bar shown ONLY while intro.mp3 plays */}
-      <AnimatePresence>
-        {isSpeaking && (
-          <motion.div
-            className="intro-audio-bar"
-            role="region"
-            aria-label="Intro audio caption"
-            aria-live="polite"
-            initial={reduceMotion ? false : { opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={reduceMotion ? undefined : { opacity: 0, y: 12 }}
-            transition={{ duration: 0.24, ease: EASE_EDITORIAL }}
-          >
-            <button
-              type="button"
-              onClick={handleToggleMute}
-              className="intro-mute-btn"
-              aria-label={muted ? "Unmute intro audio" : "Mute intro audio"}
-              aria-pressed={muted}
-            >
-              {muted ? <VolumeX size={15} aria-hidden="true" /> : <Volume2 size={15} aria-hidden="true" />}
-            </button>
-            <span className="intro-caption-text">{INTRO_CAPTIONS[captionIdx]}</span>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <ThemePullCord />
 
       <main id="main-content" className="portfolio-main">
-        {/* 1. Home — Previous avatar seated with laptop + Three.js routing graph */}
-        <section ref={heroRef} id="home" className="hero arch-hero hero-immersive hero-cinema">
-          <div className="hero-cinema-spotlight" aria-hidden="true" />
+        {/* 1. Home — One clean focal point: laptop avatar polaroid + bold type */}
+        <section ref={heroRef} id="home" className="hero arch-hero hero-scrapbook">
           <div className="arch-hero-inner">
             <div className="arch-hero-copy">
               <div className="arch-status-line">
@@ -181,21 +67,19 @@ export function PortfolioPage() {
                 <span>{personalProfile.location}</span>
               </div>
 
-              <h1 className="arch-hero-title hero-cinema-title">
+              <h1 className="arch-hero-title">
                 {personalProfile.firstName} {personalProfile.lastName}
               </h1>
 
-              <p className="arch-hero-headline">
-                {personalProfile.headline}
+              <p className="arch-hero-headline hand-underline-wrap">
+                <span>{personalProfile.headline}</span>
+                <svg className="hand-underline-svg is-hero" viewBox="0 0 320 14" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M 3 9 Q 86 2, 168 9 T 317 6" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+                </svg>
               </p>
 
-              <p className="arch-hero-role">
-                {personalProfile.identity}
-              </p>
-
-              <p className="arch-hero-intro">
-                {personalProfile.intro}
-              </p>
+              <p className="arch-hero-role">{personalProfile.identity}</p>
+              <p className="arch-hero-intro">{personalProfile.intro}</p>
 
               <div className="hero-actions arch-hero-actions">
                 <Button
@@ -226,89 +110,55 @@ export function PortfolioPage() {
               </div>
             </div>
 
-            {/* Connected 3D Scene: Smooth scroll transition into About */}
             <motion.div
-              className="hero-3d-scene"
+              className="hero-clean-focal"
               style={
                 reduceMotion
                   ? undefined
-                  : {
-                      y: sceneY,
-                      rotateY: sceneRotateY,
-                      rotateX: sceneRotateX,
-                      scale: sceneScale,
-                      opacity: sceneOpacity,
-                      transformPerspective: 1200,
-                      transformStyle: "preserve-3d",
-                    }
+                  : { y: sceneY, rotateY: sceneRotateY, scale: sceneScale, transformPerspective: 1200 }
               }
             >
-              <div className="hero-graph-layer">
-                <HeroRoutingGraphLoader />
-              </div>
-              <div className="hero-avatar-layer">
-                <HeroAvatarStage isSpeaking={isSpeaking && !muted} />
-              </div>
+              <HeroAvatarStage />
             </motion.div>
           </div>
 
           <div className="arch-hero-bar">
-            <a className="arch-scroll-cue" href="#about" aria-label="Scroll to About">
+            <a className="arch-scroll-cue hand-arrow-link" href="#about" aria-label="Scroll to About">
               <span>Scroll to explore</span>
-              <ArrowDown size={14} aria-hidden="true" />
+              <svg className="hand-arrow-svg" viewBox="0 0 36 18" fill="none" aria-hidden="true">
+                <path d="M2 9 C11 7, 21 10, 32 9 M25 3 L33 9 L25 15" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
             </a>
             <div className="arch-quick-links">
-              <a
-                href={personalProfile.linkedinUrl}
-                target="_blank"
-                rel="noreferrer noopener"
-              >
+              <a href={personalProfile.linkedinUrl} target="_blank" rel="noreferrer noopener">
                 LinkedIn <ArrowUpRight size={13} aria-hidden="true" />
               </a>
-              <a
-                href={personalProfile.githubUrl}
-                target="_blank"
-                rel="noreferrer noopener"
-              >
+              <a href={personalProfile.githubUrl} target="_blank" rel="noreferrer noopener">
                 GitHub <ArrowUpRight size={13} aria-hidden="true" />
               </a>
             </div>
           </div>
         </section>
 
-        {/* 2. About — Restored exactly from backup 505068e (large layered real photo) */}
+        {/* 2. About — Swinging, Draggable, Flippable 3D Lanyard ID Card */}
         <section id="about" className="section arch-band-alt about-section about-exhibition">
-          <div className="about-exhibit-grid">
-            <div className="about-portrait-pedestal about-depth-stack">
-              <span className="portrait-depth-plate plate-rear" aria-hidden="true" />
-              <span className="portrait-depth-plate plate-mid" aria-hidden="true" />
-              <DepthImageFrame className="portrait-frame portrait-exhibit-frame" maxTilt={8}>
-                <div className="portrait-mat">
-                  <Image
-                    src={personalProfile.portraitPath}
-                    alt={personalProfile.fullName}
-                    width={672}
-                    height={605}
-                    loading="lazy"
-                    className="portrait-image"
-                  />
-                </div>
-              </DepthImageFrame>
-              <div className="portrait-caption-tag portrait-float-tag">
-                <MapPin size={12} aria-hidden="true" />
-                <span>{personalProfile.location}</span>
-              </div>
-            </div>
+          <div className="about-exhibit-grid about-lanyard-grid">
+            <LanyardIdCard />
 
             <motion.div
               className="about-exhibit-copy about-glass-card"
-              initial={reduceMotion ? false : { opacity: 0.35, x: 22 }}
+              initial={reduceMotion ? false : { opacity: 0.35, x: 20 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true, amount: 0.25 }}
-              transition={{ duration: 0.52, ease: EASE_EDITORIAL }}
+              transition={{ duration: 0.48, ease: EASE_EDITORIAL }}
             >
               <header className="section-header-clean">
-                <h2>{aboutProfile.heading}</h2>
+                <h2 className="hand-underline-wrap">
+                  <span>{aboutProfile.heading}</span>
+                  <svg className="hand-underline-svg" viewBox="0 0 220 14" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M 3 10 Q 62 3, 125 9 T 217 6" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+                  </svg>
+                </h2>
               </header>
               <p className="about-summary-text">{aboutProfile.summary}</p>
 
@@ -342,22 +192,22 @@ export function PortfolioPage() {
           </div>
         </section>
 
-        {/* 3. Education — Scroll-Drawing 3D Path */}
+        {/* 3. Education */}
         <StageSectionFrame>
           <EducationSection />
         </StageSectionFrame>
 
-        {/* 4. Projects — Deeper Cinematic 360° Orbit + X-Ray */}
+        {/* 4. Projects — 360° Orbit + Stack View Switch */}
         <StageSectionFrame>
           <ProjectUniverse />
         </StageSectionFrame>
 
-        {/* 5. Experience & Leadership — 3D Turning Folio Book */}
+        {/* 5. Experience — 3D Turning Folio Book + Taped Polaroid Photos */}
         <StageSectionFrame>
           <ExperienceLeadershipWorld />
         </StageSectionFrame>
 
-        {/* 6. Skills — Interactive 3D Constellation + Project Highlighting */}
+        {/* 6. Skills — Draggable 3D Stickers + Readable List */}
         <StageSectionFrame>
           <TechnicalSkills />
         </StageSectionFrame>
@@ -393,7 +243,7 @@ export function PortfolioPage() {
           </div>
         </section>
 
-        {/* 9. Contact — Restored & Upgraded 3D Envelope + Direct Links */}
+        {/* 9. Contact — 3D Envelope + Direct Links */}
         <footer id="contact" className="editorial-footer arch-footer">
           <div className="footer-inner">
             <div className="footer-top">
@@ -449,17 +299,7 @@ export function PortfolioPage() {
               >
                 <span className="footer-contact-label">LinkedIn</span>
                 <span className="footer-contact-value">
-                  <svg
-                    width="15"
-                    height="15"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.9"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z" />
                     <rect width="4" height="12" x="2" y="9" />
                     <circle cx="4" cy="4" r="2" />

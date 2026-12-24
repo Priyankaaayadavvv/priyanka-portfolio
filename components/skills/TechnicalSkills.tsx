@@ -12,7 +12,7 @@ import {
   Sparkles,
   Wrench,
 } from "lucide-react";
-import { SkillConstellation3D } from "@/components/skills/SkillConstellation3D";
+import { SkillStickersBoard } from "@/components/skills/SkillStickersBoard";
 import { useReducedMotionSafe } from "@/hooks/useReducedMotionSafe";
 import { projects, technicalSkillCategories } from "@/data/portfolio";
 import { EASE_EDITORIAL } from "@/lib/motion";
@@ -105,16 +105,15 @@ export function TechnicalSkills() {
         <header className="section-header-clean">
           <h2>Tools &amp; technologies I work with</h2>
           <p>
-            Select any skill in the constellation or list to see which projects use it.
+            Drag the 3D stickers or tap any skill to see which projects use it.
           </p>
         </header>
 
         <div className="skills-3d-grid">
-          <SkillConstellation3D
+          <SkillStickersBoard
             categories={categories}
             activeCategoryId={activeCategory.id}
             selectedSkill={selectedSkill}
-            onSelectCategory={setActiveId}
             onSelectSkill={handleSelectSkill}
           />
 

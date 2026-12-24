@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
-import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { ScrollProgress } from "@/components/animations/ScrollProgress";
 import { useReducedMotionSafe } from "@/hooks/useReducedMotionSafe";
 import { EASE_SMOOTH } from "@/lib/motion";
@@ -98,7 +97,6 @@ export function Navbar() {
         </div>
 
         <div className="nav-actions">
-          <ThemeToggle />
           <button
             ref={menuButtonRef}
             type="button"

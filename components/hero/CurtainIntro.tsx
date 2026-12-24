@@ -10,21 +10,14 @@ import { EASE_EDITORIAL } from "@/lib/motion";
 
 type IntroPhase = "closed" | "parting" | "avatar" | "zoom" | "done";
 
-export interface CurtainIntroProps {
-  onStartIntroAudio: () => void;
-  onSkipIntro: () => void;
-}
-
 /**
- * 3D Stage Curtain Intro:
- * - Shows on every fresh page load (never hides behind sessionStorage).
- * - Clicking "Open my portfolio" immediately triggers /audio/intro.mp3 directly
- *   from the user gesture (no separate listen button needed).
- * - Pressing "Skip intro" or Escape closes the curtain with zero audio playback.
- * - Uses existing priyanka-dev-avatar.jpg (seated with her laptop).
- * - Total visual transition under 3 seconds (~2.7s) after click.
+ * 3D Stage Curtain Intro (silent — voice intro removed per request):
+ * - Shows on every fresh page load.
+ * - Clicking "Open my portfolio" parts the 3D curtains, reveals the existing laptop
+ *   avatar with a short speech bubble, and zooms smoothly into the portfolio (~2.7s).
+ * - Pressing "Skip intro" or Escape closes immediately.
  */
-export function CurtainIntro({ onStartIntroAudio, onSkipIntro }: CurtainIntroProps) {
+export function CurtainIntro() {
   const reduceMotion = useReducedMotionSafe();
   const [phase, setPhase] = useState<IntroPhase>("closed");
   const timersRef = useRef<number[]>([]);
@@ -37,9 +30,8 @@ export function CurtainIntro({ onStartIntroAudio, onSkipIntro }: CurtainIntroPro
 
   const skipAll = useCallback(() => {
     clearTimers();
-    onSkipIntro();
     setPhase("done");
-  }, [clearTimers, onSkipIntro]);
+  }, [clearTimers]);
 
   useEffect(() => {
     if (phase === "done") return;
@@ -68,9 +60,6 @@ export function CurtainIntro({ onStartIntroAudio, onSkipIntro }: CurtainIntroPro
 
   function handleOpen() {
     if (phase !== "closed") return;
-    // Direct user gesture triggers /audio/intro.mp3 immediately
-    onStartIntroAudio();
-
     if (reduceMotion) {
       clearTimers();
       setPhase("done");
@@ -98,7 +87,6 @@ export function CurtainIntro({ onStartIntroAudio, onSkipIntro }: CurtainIntroPro
           exit={{ opacity: 0 }}
           transition={{ duration: phase === "zoom" ? 0.55 : 0.3, ease: EASE_EDITORIAL }}
         >
-          {/* Left & Right Pleated 3D Curtains */}
           <div className="curtain-stage" aria-hidden="true">
             <motion.div
               className="curtain-panel curtain-left"
@@ -123,7 +111,6 @@ export function CurtainIntro({ onStartIntroAudio, onSkipIntro }: CurtainIntroPro
             </motion.div>
           </div>
 
-          {/* Closed State Primary CTA */}
           <AnimatePresence>
             {phase === "closed" && (
               <motion.div
@@ -148,7 +135,6 @@ export function CurtainIntro({ onStartIntroAudio, onSkipIntro }: CurtainIntroPro
             )}
           </AnimatePresence>
 
-          {/* Avatar Reveal (seated with laptop) + Short Intro Speech Bubble */}
           <AnimatePresence>
             {(phase === "avatar" || phase === "zoom") && (
               <motion.div
@@ -187,12 +173,7 @@ export function CurtainIntro({ onStartIntroAudio, onSkipIntro }: CurtainIntroPro
             )}
           </AnimatePresence>
 
-          {/* Always-visible Skip button (no audio plays if clicked) */}
-          <button
-            type="button"
-            onClick={skipAll}
-            className="curtain-skip-btn"
-          >
+          <button type="button" onClick={skipAll} className="curtain-skip-btn">
             <span>Skip intro</span>
             <X size={14} aria-hidden="true" />
           </button>
