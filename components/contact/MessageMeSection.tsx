@@ -48,7 +48,7 @@ export function MessageMeSection({
   const [feedback, setFeedback] = useState("");
   const [sentPreview, setSentPreview] = useState<{ name: string; message: string } | null>(null);
 
-  const accessKey = process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY?.trim() ?? "";
+  const accessKey = process.env.NEXT_WEB3FORMS_ACCESS_KEY?.trim() ?? "";
 
   function validate(): FieldErrors {
     const next: FieldErrors = {};
@@ -133,7 +133,7 @@ export function MessageMeSection({
         setStatus("error");
         setFeedback(
           data?.message ||
-            `Message could not be sent. Please try again or email ${personalProfile.email}.`
+          `Message could not be sent. Please try again or email ${personalProfile.email}.`
         );
         return;
       }
