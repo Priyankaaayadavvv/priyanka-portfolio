@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type PointerEvent } from "react";
+import { useRef, useState, type PointerEvent, type SyntheticEvent } from "react";
 import Image from "next/image";
 import { motion, useMotionTemplate, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { ArrowUpRight, GitBranch, Mail, MapPin, RotateCw } from "lucide-react";
@@ -9,13 +9,20 @@ import { useReducedMotionSafe } from "@/hooks/useReducedMotionSafe";
 import { EASE_EDITORIAL } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
+/** Prevents the parent drag gesture from swallowing clicks/taps on buttons & links. */
+function stopDrag(event: SyntheticEvent) {
+  event.stopPropagation();
+}
+
 /**
  * Tactile 3D Holographic ID Card hanging on a woven fabric lanyard:
  * - Square polaroid-style photo frame displaying FULL priyanka.jpg (object-fit: contain, zero crop/stretch).
- * - Sized generously so Priyanka's face is crisp and clear on both desktop and mobile.
- * - Subtle holographic foil shine & 3D tilt respond to cursor and finger movement across the card body
- *   ONLY (layered strictly behind the opaque polaroid mat so the photo is never washed out).
- * - Pendulum sway, playful spring-back drag, and 180° flip between front and contact links back.
+ * - Subtle holographic foil shine & 3D tilt follow cursor/finger across the card body
+ *   ONLY (clipped inside an inner sheen wrapper behind the opaque polaroid mat).
+ * - Reliable two-way flip by mouse, touch, and keyboard:
+ *   * Hidden face immediately gets pointer-events: none + visibility midpoint switch.
+ *   * Interactive controls stop drag pointer capture so dragging never blocks flipping.
+ *   * Works cleanly under prefers-reduced-motion via instant face swap.
  */
 export function LanyardIdCard() {
   const reduceMotion = useReducedMotionSafe();
@@ -28,11 +35,9 @@ export function LanyardIdCard() {
   const sx = useSpring(px, { stiffness: 180, damping: 24, mass: 0.55 });
   const sy = useSpring(py, { stiffness: 180, damping: 24, mass: 0.55 });
 
-  // Subtle depth tilt following cursor or touch
   const tiltX = useTransform(sy, [0, 1], [7, -7]);
   const tiltY = useTransform(sx, [0, 1], [-8, 8]);
 
-  // Moving holographic prism band + soft specular glint (on card body outside photo)
   const gx = useTransform(sx, [0, 1], ["0%", "100%"]);
   const gy = useTransform(sy, [0, 1], ["0%", "100%"]);
   const holoAngle = useTransform(sx, [0, 1], [108, 152]);
@@ -58,7 +63,6 @@ export function LanyardIdCard() {
 
   return (
     <div className="lanyard-scene">
-      {/* Anchor pin on top */}
       <span className="lanyard-pin" aria-hidden="true" />
 
       <motion.div
@@ -75,7 +79,6 @@ export function LanyardIdCard() {
         dragConstraints={{ left: -34, right: 34, top: -6, bottom: 36 }}
         whileDrag={{ cursor: "grabbing", scale: 1.02 }}
       >
-        {/* Woven lanyard strap + metal clip */}
         <div className="lanyard-strap" aria-hidden="true">
           <span className="strap-half strap-l" />
           <span className="strap-half strap-r" />
@@ -85,10 +88,13 @@ export function LanyardIdCard() {
           <span className="clip-bar" />
         </div>
 
-        {/* Flippable Holographic 3D Badge */}
         <div
           ref={cardRef}
-          className={cn("lanyard-card-perspective", isTilting && "is-tilting")}
+          className={cn(
+            "lanyard-card-perspective",
+            isTilting && "is-tilting",
+            flipped && "is-flipped-state"
+          )}
           onPointerMove={updatePointer}
           onPointerEnter={updatePointer}
           onPointerLeave={resetPointer}
@@ -103,27 +109,35 @@ export function LanyardIdCard() {
             }
           >
             <motion.div
-              className={cn("lanyard-card-inner", flipped && "is-flipped")}
+              className={cn(
+                "lanyard-card-inner",
+                flipped && "is-flipped",
+                reduceMotion && "is-reduced-motion"
+              )}
               animate={reduceMotion ? undefined : { rotateY: flipped ? 180 : 0 }}
-              transition={{ duration: 0.56, ease: EASE_EDITORIAL }}
+              transition={{ duration: 0.52, ease: EASE_EDITORIAL }}
               style={{ transformStyle: "preserve-3d" }}
             >
               {/* Front Face */}
-              <div className="lanyard-face lanyard-front" aria-hidden={flipped}>
-                {/* Holographic shine strictly behind the opaque polaroid mat */}
+              <div
+                className={cn(
+                  "lanyard-face lanyard-front",
+                  flipped ? "is-hidden-face" : "is-active-face"
+                )}
+                aria-hidden={flipped}
+                style={{ pointerEvents: flipped ? "none" : "auto" }}
+              >
                 {!reduceMotion && (
-                  <>
+                  <span className="lanyard-sheen-clip" aria-hidden="true">
                     <motion.span
-                      aria-hidden="true"
                       className="lanyard-holo-layer"
                       style={{ background: holoBand }}
                     />
                     <motion.span
-                      aria-hidden="true"
                       className="lanyard-foil-layer"
                       style={{ background: foilSweep }}
                     />
-                  </>
+                  </span>
                 )}
 
                 <span className="lanyard-slot" aria-hidden="true" />
@@ -132,7 +146,6 @@ export function LanyardIdCard() {
                   <span className="lanyard-holo-chip">2024–28</span>
                 </div>
 
-                {/* Square polaroid-style frame: full priyanka.jpg, zero crop, zero stretch */}
                 <div className="lanyard-polaroid-frame">
                   <div className="lanyard-photo-well">
                     <Image
@@ -141,6 +154,7 @@ export function LanyardIdCard() {
                       width={672}
                       height={605}
                       loading="lazy"
+                      draggable={false}
                       className="lanyard-photo"
                     />
                   </div>
@@ -158,8 +172,14 @@ export function LanyardIdCard() {
                 <button
                   type="button"
                   className="lanyard-flip-btn"
+                  onPointerDown={stopDrag}
+                  onMouseDown={stopDrag}
+                  onTouchStart={stopDrag}
                   onClick={() => setFlipped(true)}
+                  disabled={flipped}
                   tabIndex={flipped ? -1 : 0}
+                  aria-expanded={flipped}
+                  aria-label="Flip ID card to view links"
                 >
                   <RotateCw size={13} aria-hidden="true" />
                   <span>Flip for links</span>
@@ -167,13 +187,21 @@ export function LanyardIdCard() {
               </div>
 
               {/* Back Face */}
-              <div className="lanyard-face lanyard-back" aria-hidden={!flipped}>
+              <div
+                className={cn(
+                  "lanyard-face lanyard-back",
+                  flipped ? "is-active-face" : "is-hidden-face"
+                )}
+                aria-hidden={!flipped}
+                style={{ pointerEvents: flipped ? "auto" : "none" }}
+              >
                 {!reduceMotion && (
-                  <motion.span
-                    aria-hidden="true"
-                    className="lanyard-holo-layer"
-                    style={{ background: holoBand }}
-                  />
+                  <span className="lanyard-sheen-clip" aria-hidden="true">
+                    <motion.span
+                      className="lanyard-holo-layer"
+                      style={{ background: holoBand }}
+                    />
+                  </span>
                 )}
 
                 <span className="lanyard-slot" aria-hidden="true" />
@@ -186,6 +214,9 @@ export function LanyardIdCard() {
                   <a
                     href={`mailto:${personalProfile.email}`}
                     className="lanyard-link-item"
+                    onPointerDown={stopDrag}
+                    onMouseDown={stopDrag}
+                    onTouchStart={stopDrag}
                     tabIndex={flipped ? 0 : -1}
                   >
                     <Mail size={14} aria-hidden="true" />
@@ -197,6 +228,9 @@ export function LanyardIdCard() {
                     target="_blank"
                     rel="noreferrer noopener"
                     className="lanyard-link-item"
+                    onPointerDown={stopDrag}
+                    onMouseDown={stopDrag}
+                    onTouchStart={stopDrag}
                     tabIndex={flipped ? 0 : -1}
                   >
                     <span>LinkedIn</span>
@@ -208,6 +242,9 @@ export function LanyardIdCard() {
                     target="_blank"
                     rel="noreferrer noopener"
                     className="lanyard-link-item"
+                    onPointerDown={stopDrag}
+                    onMouseDown={stopDrag}
+                    onTouchStart={stopDrag}
                     tabIndex={flipped ? 0 : -1}
                   >
                     <GitBranch size={14} aria-hidden="true" />
@@ -219,8 +256,14 @@ export function LanyardIdCard() {
                 <button
                   type="button"
                   className="lanyard-flip-btn"
+                  onPointerDown={stopDrag}
+                  onMouseDown={stopDrag}
+                  onTouchStart={stopDrag}
                   onClick={() => setFlipped(false)}
+                  disabled={!flipped}
                   tabIndex={flipped ? 0 : -1}
+                  aria-expanded={flipped}
+                  aria-label="Flip ID card back to photo"
                 >
                   <RotateCw size={13} aria-hidden="true" />
                   <span>Flip back</span>

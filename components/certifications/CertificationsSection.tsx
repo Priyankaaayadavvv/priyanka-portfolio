@@ -33,6 +33,7 @@ export function CertificationsSection() {
   const mounted = useMounted();
   const reduceMotion = useReducedMotionSafe();
   const [deckOpen, setDeckOpen] = useState(false);
+  const [dealt, setDealt] = useState(false);
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
@@ -94,11 +95,13 @@ export function CertificationsSection() {
           </button>
         </div>
 
-        {/* Desktop Fanned 3D Deck (collapses smoothly into responsive grid when spread or on mobile) */}
-        <div
+        {/* Desktop Fanned 3D Deck (deals into place once on scroll; collapses to grid when spread or on mobile) */}
+        <motion.div
           className={cn("cert-deck-container", deckOpen && "is-spread")}
           role="list"
           aria-label={`Deck of ${total} certifications`}
+          onViewportEnter={() => setDealt(true)}
+          viewport={{ once: true, amount: 0.18 }}
         >
           {certificationsList.map((cert, idx) => {
             const offset = idx - mid;
@@ -106,6 +109,7 @@ export function CertificationsSection() {
             const fanRotate = offset * 6.5;
             const fanX = offset * 74;
             const fanY = Math.abs(offset) * 14;
+            const shouldDealStack = !dealt && !deckOpen && !reduceMotion;
 
             return (
               <motion.article
@@ -114,20 +118,35 @@ export function CertificationsSection() {
                 onMouseEnter={() => setHoveredIdx(idx)}
                 onMouseLeave={() => setHoveredIdx(null)}
                 animate={
-                  deckOpen || reduceMotion
-                    ? { x: 0, y: 0, rotateZ: 0, scale: 1 }
-                    : {
-                        x: fanX,
-                        y: isHovered ? fanY - 38 : fanY,
-                        rotateZ: isHovered ? 0 : fanRotate,
-                        scale: isHovered ? 1.07 : 1,
+                  shouldDealStack
+                    ? {
+                        x: 0,
+                        y: 26,
+                        rotateZ: offset * 1.4,
+                        rotateX: 16,
+                        scale: 0.9,
+                        opacity: 0.72,
                       }
+                    : deckOpen || reduceMotion
+                      ? { x: 0, y: 0, rotateZ: 0, rotateX: 0, scale: 1, opacity: 1 }
+                      : {
+                          x: fanX,
+                          y: isHovered ? fanY - 38 : fanY,
+                          rotateZ: isHovered ? 0 : fanRotate,
+                          rotateX: 0,
+                          scale: isHovered ? 1.07 : 1,
+                          opacity: 1,
+                        }
                 }
-                transition={{ duration: 0.34, ease: EASE_EDITORIAL }}
+                transition={{
+                  duration: shouldDealStack ? 0.25 : dealt && !deckOpen && !isHovered ? 0.44 : 0.34,
+                  delay: dealt && !deckOpen && hoveredIdx === null && !reduceMotion ? idx * 0.04 : 0,
+                  ease: EASE_EDITORIAL,
+                }}
                 style={
                   deckOpen
                     ? undefined
-                    : { zIndex: isHovered ? 40 : 10 + idx }
+                    : { zIndex: isHovered ? 40 : 10 + idx, transformPerspective: 1000 }
                 }
                 className={cn("cert-deck-card", isHovered && "is-lifted")}
               >
@@ -199,7 +218,7 @@ export function CertificationsSection() {
               </motion.article>
             );
           })}
-        </div>
+        </motion.div>
       </div>
 
       {/* Full uncropped certificate preview modal */}

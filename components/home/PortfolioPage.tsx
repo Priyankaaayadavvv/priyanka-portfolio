@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState, type MouseEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import {
   ArrowDown,
@@ -83,6 +83,34 @@ export function PortfolioPage() {
   const handlePortalComplete = useCallback(() => {
     setPortalActive(false);
   }, []);
+
+  // Short one-time layered 3D entrance for section headings (never hides text)
+  useEffect(() => {
+    if (reduceMotion) return;
+    const nodes = Array.from(
+      document.querySelectorAll<HTMLElement>(".section-header-clean, .orbit-section-header")
+    );
+    if (nodes.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-heading-3d-in");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.25 }
+    );
+
+    nodes.forEach((el) => {
+      el.classList.add("heading-3d-target");
+      observer.observe(el);
+    });
+
+    return () => observer.disconnect();
+  }, [reduceMotion]);
 
   function handleExploreProjectsClick(event: MouseEvent<HTMLButtonElement | HTMLAnchorElement>) {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
