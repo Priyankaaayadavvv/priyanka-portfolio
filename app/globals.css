@@ -16642,3 +16642,370 @@ button, a {
     transform: none !important;
   }
 }
+
+/* === CINEMATIC STREAMING-PLATFORM POLISH, HERO WALK-IN & ABOUT VOICEOVER === */
+
+/* Subtle overhead cinema spotlight illuminating Hero stage */
+.hero-cinema {
+  position: relative;
+  overflow-x: clip;
+}
+
+.hero-cinema-spotlight {
+  position: absolute;
+  top: -120px;
+  right: 8%;
+  width: min(680px, 72vw);
+  height: 540px;
+  background: conic-gradient(from 165deg at 50% 0%, transparent 0deg, rgba(35, 71, 197, 0.08) 28deg, rgba(232, 163, 23, 0.06) 44deg, transparent 70deg);
+  filter: blur(26px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+:root[data-theme="dark"] .hero-cinema-spotlight {
+  background: conic-gradient(from 165deg at 50% 0%, transparent 0deg, rgba(140, 158, 255, 0.14) 28deg, rgba(94, 234, 212, 0.08) 44deg, transparent 72deg);
+}
+
+/* Title-style crisp entrance (immediately readable at opacity 1!) */
+.hero-cinema-title {
+  animation: cinemaTitleSettle 0.72s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes cinemaTitleSettle {
+  from {
+    letter-spacing: 0.03em;
+    transform: translateY(6px);
+  }
+  to {
+    letter-spacing: -0.032em;
+    transform: translateY(0);
+  }
+}
+
+/* Full-body Hero Character Stage (walk-1 -> walk-2 -> standing -> waving) */
+.hero-fullbody-layer {
+  width: min(360px, 84%) !important;
+  pointer-events: none;
+}
+
+.hero-character-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  display: grid;
+  place-items: end center;
+}
+
+.hero-char-floor-pool {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 0;
+  height: 44px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(35, 71, 197, 0.16), transparent 72%);
+  pointer-events: none;
+}
+
+:root[data-theme="dark"] .hero-char-floor-pool {
+  background: radial-gradient(ellipse at center, rgba(140, 158, 255, 0.22), rgba(94, 234, 212, 0.06) 52%, transparent 74%);
+}
+
+.hero-char-mover {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+}
+
+.hero-char-stack {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: center bottom;
+}
+
+.hero-pose-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 95ms ease;
+  filter: drop-shadow(0 20px 28px rgba(20, 33, 61, 0.18));
+}
+
+:root[data-theme="dark"] .hero-pose-img {
+  filter: drop-shadow(0 24px 34px rgba(6, 3, 14, 0.62));
+}
+
+.hero-pose-img.is-active {
+  opacity: 1;
+}
+
+.hero-char-shadow {
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  bottom: 4px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(20, 33, 61, 0.26), transparent 74%);
+  pointer-events: none;
+}
+
+:root[data-theme="dark"] .hero-char-shadow {
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.62), transparent 74%);
+}
+
+/* About Seated Speaking Avatar + Voiceover Panel */
+.about-cinema-grid {
+  align-items: start;
+}
+
+.about-voice-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+}
+
+.about-seated-frame {
+  position: relative;
+  width: min(340px, 88%);
+  aspect-ratio: 3 / 4;
+  display: grid;
+  place-items: end center;
+}
+
+.about-stage-glow {
+  position: absolute;
+  inset: 14% 6% 4%;
+  border-radius: 50%;
+  background: radial-gradient(circle at center, var(--accent-soft), transparent 70%);
+  pointer-events: none;
+}
+
+.about-seated-stack {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.about-seated-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 75ms ease;
+  filter: drop-shadow(0 20px 30px rgba(20, 33, 61, 0.16));
+}
+
+:root[data-theme="dark"] .about-seated-img {
+  filter: drop-shadow(0 24px 36px rgba(6, 3, 14, 0.65));
+}
+
+.about-seated-img.is-visible {
+  opacity: 1;
+}
+
+.about-seated-shadow {
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  bottom: 4px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(20, 33, 61, 0.24), transparent 72%);
+  pointer-events: none;
+}
+
+/* Real portrait medallion preserved cleanly beside seated avatar */
+.about-real-medallion {
+  position: absolute;
+  right: -8px;
+  top: 12px;
+  width: 84px;
+  height: 84px;
+  border-radius: 18px;
+  padding: 4px;
+  background: var(--bg-surface);
+  border: 2px solid var(--accent-primary);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+  transform: rotate(3deg);
+}
+
+.about-real-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 13px;
+  display: block;
+}
+
+/* Voiceover Controls & Synchronized Captions */
+.voice-controls-panel {
+  width: min(380px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.voice-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.voice-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--shadow-xs);
+  transition: transform 160ms ease, border-color 160ms ease, background-color 160ms ease;
+}
+
+.voice-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-primary);
+}
+
+.voice-btn.is-primary {
+  background: var(--accent-primary);
+  border-color: var(--accent-primary);
+  color: var(--accent-on-primary);
+}
+
+.voice-btn:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+.voice-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 16px;
+  padding: 0 4px;
+}
+
+.voice-eq i {
+  width: 3px;
+  border-radius: 99px;
+  background: var(--accent-primary);
+  animation: voiceEq 0.72s ease-in-out infinite alternate;
+}
+
+:root[data-theme="dark"] .voice-eq i {
+  background: #5EEAD4;
+}
+
+.voice-eq i:nth-child(2) { animation-delay: 0.18s; }
+.voice-eq i:nth-child(3) { animation-delay: 0.34s; }
+
+@keyframes voiceEq {
+  from { height: 5px; }
+  to { height: 15px; }
+}
+
+.voice-captions-box {
+  width: 100%;
+  padding: 12px 15px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+:root[data-theme="dark"] .voice-captions-box {
+  background: rgba(30, 24, 56, 0.82);
+  border-color: rgba(140, 158, 255, 0.28);
+}
+
+.voice-caption-line {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+  transition: color 180ms ease;
+}
+
+.voice-caption-line.is-active {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.voice-meta-note {
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+/* Streaming-platform smooth enlarge on 360° Orbit cards hover / focus */
+.orbit-panel-card:hover,
+.orbit-panel-card:focus-visible {
+  transform: scale(1.045) translateY(-6px);
+  z-index: 20;
+}
+
+.orbit-panel-card.is-front:hover,
+.orbit-panel-card.is-front:focus-visible {
+  transform: scale(1.06) translateY(-8px);
+}
+
+@media (max-width: 640px) {
+  .hero-fullbody-layer {
+    width: min(260px, 76%) !important;
+  }
+
+  .about-seated-frame {
+    width: min(270px, 84%);
+  }
+
+  .about-real-medallion {
+    width: 66px;
+    height: 66px;
+    right: -4px;
+    top: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-cinema-title,
+  .voice-eq i {
+    animation: none !important;
+  }
+
+  .orbit-panel-card:hover,
+  .orbit-panel-card.is-front:hover {
+    transform: none;
+  }
+}
