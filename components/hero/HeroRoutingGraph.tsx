@@ -409,7 +409,7 @@ export function HeroRoutingGraph() {
         return;
       }
 
-      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      const dt = Math.max(0, Math.min(0.05, (now - lastTime) / 1000));
       lastTime = now;
       elapsed += dt;
 
@@ -456,13 +456,17 @@ export function HeroRoutingGraph() {
 
       // Single amber signal pulse traveling smoothly along shortest path
       const segments = Math.max(1, currentPath.length - 1);
-      pulseProgress = (pulseProgress + dt * 0.58) % 1;
+      pulseProgress = (((pulseProgress + dt * 0.58) % 1) + 1) % 1;
       const scaled = pulseProgress * segments;
-      const segIdx = Math.min(segments - 1, Math.floor(scaled));
+      const segIdx = Math.max(0, Math.min(segments - 1, Math.floor(scaled)));
       const localT = scaled - segIdx;
-      pA.set(...GRAPH_NODES[currentPath[segIdx]].pos);
-      pB.set(...GRAPH_NODES[currentPath[segIdx + 1]].pos);
-      pulseMesh.position.lerpVectors(pA, pB, localT);
+      const nodeA = GRAPH_NODES[currentPath[segIdx]];
+      const nodeB = GRAPH_NODES[currentPath[segIdx + 1]];
+      if (nodeA && nodeB) {
+        pA.set(...nodeA.pos);
+        pB.set(...nodeB.pos);
+        pulseMesh.position.lerpVectors(pA, pB, localT);
+      }
 
       renderer.render(scene, camera);
       raf = requestAnimationFrame(renderFrame);

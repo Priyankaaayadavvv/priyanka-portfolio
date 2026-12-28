@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState } from "react";
-import Image from "next/image";
 import { motion, useScroll, useTransform } from "framer-motion";
 import {
   ArrowDown,
@@ -19,7 +18,7 @@ import { Logo } from "@/components/ui/Logo";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
-import { DepthImageFrame } from "@/components/animations/DepthImageFrame";
+import { LanyardIdCard } from "@/components/about/LanyardIdCard";
 import { CurtainIntro } from "@/components/hero/CurtainIntro";
 import { HeroAvatarStage } from "@/components/hero/HeroAvatarStage";
 import { HeroRoutingGraphLoader } from "@/components/hero/HeroRoutingGraphLoader";
@@ -167,29 +166,10 @@ export function PortfolioPage() {
           </div>
         </section>
 
-        {/* 2. About — Layered 3D Portrait Depth */}
+        {/* 2. About — Interactive Lanyard ID Card */}
         <section id="about" className="section arch-band-alt about-section about-exhibition">
           <div className="about-exhibit-grid">
-            <div className="about-portrait-pedestal about-depth-stack">
-              <span className="portrait-depth-plate plate-rear" aria-hidden="true" />
-              <span className="portrait-depth-plate plate-mid" aria-hidden="true" />
-              <DepthImageFrame className="portrait-frame portrait-exhibit-frame" maxTilt={8}>
-                <div className="portrait-mat">
-                  <Image
-                    src={personalProfile.portraitPath}
-                    alt={personalProfile.fullName}
-                    width={672}
-                    height={605}
-                    loading="lazy"
-                    className="portrait-image"
-                  />
-                </div>
-              </DepthImageFrame>
-              <div className="portrait-caption-tag portrait-float-tag">
-                <MapPin size={12} aria-hidden="true" />
-                <span>{personalProfile.location}</span>
-              </div>
-            </div>
+            <LanyardIdCard />
 
             <motion.div
               className="about-exhibit-copy about-glass-card"
