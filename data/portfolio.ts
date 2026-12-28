@@ -248,7 +248,7 @@ export const personalProfile: PersonalProfile = {
   githubUrl: "https://github.com/Priyankaaayadavvv",
   linkedinUrl: "https://www.linkedin.com/in/priyanka-yadav-1b3a7b338/",
   resumePath: "/resume/Priyanka_Yadav_Resume.pdf",
-  portraitPath: "/images/priyanka3.png",
+  portraitPath: "/images/priyanka4.png",
 };
 
 export const navLinks = [

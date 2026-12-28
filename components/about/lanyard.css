@@ -106,17 +106,17 @@
 .lc-copy p { display: flex; align-items: center; gap: 5px; margin: 4px 0 0; font-size: .76rem; color: var(--text-muted, #64748b); }
 
 .lc-links { display: flex; flex-direction: column; gap: 9px; margin-top: 6px; }
-.lc-link { display: flex; align-items: center; gap: 9px; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--border-subtle, #dbe2ef); background: var(--bg-subtle, #f5f7fc); color: inherit; font-size: .8rem; font-weight: 500; text-decoration: none; }
+.lc-link { display: flex; align-items: center; gap: 9px; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--border-subtle, #dbe2ef); background: var(--bg-surface-subtle, #f5f7fc); color: inherit; font-size: .8rem; font-weight: 500; text-decoration: none; }
 .lc-link:hover { border-color: var(--accent-primary, #2347c5); }
 .lc-link span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .lc-arrow { flex: none; transition: transform .2s; }
 .lc-link:hover .lc-arrow { transform: translate(3px, -3px); }
 
 .lc-skills { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.lc-skills li { padding: 3px 9px; border-radius: 6px; font-size: .72rem; font-weight: 600; background: rgba(35,71,197,.1); }
+.lc-skills li { padding: 3px 9px; border-radius: 6px; font-size: .72rem; font-weight: 600; background: var(--accent-soft, rgba(35,71,197,.1)); }
 .lc-barcode { margin-top: auto; flex: none; height: 30px; opacity: .7; background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 5px, currentColor 5px 6px, transparent 6px 11px, currentColor 11px 14px, transparent 14px 16px); }
 
-.lc-btn { flex: none; display: flex; justify-content: center; align-items: center; gap: 6px; padding: 9px; border-radius: 99px; border: 1px solid var(--border-strong, #cbd5e1); background: var(--bg-subtle, #f5f7fc); color: inherit; font: 600 .78rem var(--font-sans), sans-serif; cursor: pointer; }
+.lc-btn { flex: none; display: flex; justify-content: center; align-items: center; gap: 6px; padding: 9px; border-radius: 99px; border: 1px solid var(--border-strong, #cbd5e1); background: var(--bg-surface-subtle, #f5f7fc); color: inherit; font: 600 .78rem var(--font-sans), sans-serif; cursor: pointer; }
 .lc-btn:hover, .lc-btn:focus-visible, .lc-link:focus-visible { outline: 2px solid var(--accent-primary, #2347c5); outline-offset: 2px; }
 
 .lc-glare { position: absolute; inset: 0; pointer-events: none; opacity: .35; mix-blend-mode: soft-light; transition: opacity .25s; }
